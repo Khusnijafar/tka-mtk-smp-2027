@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,11 +9,30 @@
     content="Platform belajar mandiri dan simulasi latihan soal Tes Kemampuan Akademik (TKA) Matematika SMP/MTs Tahun 2027 berdasarkan Kerangka Asesmen Pusmendik Kemendikdasmen."
   />
 
-  <!-- Google Fonts -->
+  <!-- Inline SVG Favicon -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23152842'/%3E%3Crect x='5' y='5' width='54' height='54' rx='10' fill='none' stroke='%23D5B168' stroke-width='2'/%3E%3Ctext x='50%25' y='53%25' dominant-baseline='middle' text-anchor='middle' fill='%23F8F6F1' font-family='Georgia,serif' font-size='34' font-weight='600'%3E%CE%A3%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Inisialisasi tema sebelum render agar bebas kedipan -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('siaptka_theme_v1');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Editorial & Academic Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
 
@@ -32,14 +51,14 @@
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
-  <!-- Navigasi Utama -->
-  <header class="topbar">
+  <!-- Navigasi Utama Desktop & Tablet -->
+  <header class="topbar" id="main-topbar">
     <div class="container topbar-inner">
-      <a href="#beranda" class="brand" data-nav="beranda">
-        <span class="brand-badge">∑</span>
+      <a href="#beranda" class="brand" data-nav="beranda" aria-label="Beranda SiapTKA Matematika SMP 2027">
+        <span class="brand-seal" aria-hidden="true">Σ</span>
         <div class="brand-text">
-          <span class="brand-title">SiapTKA Matematika</span>
-          <span class="brand-sub">SMP/MTs • Menuju 2027</span>
+          <span class="brand-title">SiapTKA <em>Matematika</em></span>
+          <span class="brand-sub">SMP / MTs • Edisi 2027</span>
         </div>
       </a>
 
@@ -49,25 +68,65 @@
         <button type="button" class="nav-btn" data-nav="materi">Ruang Materi</button>
         <button type="button" class="nav-btn" data-nav="latihan">Latihan &amp; CBT</button>
       </nav>
+
+      <div class="topbar-tools">
+        <button
+          type="button"
+          class="icon-btn"
+          id="theme-toggle-btn"
+          data-action="toggle-theme"
+          title="Ganti mode terang / gelap"
+          aria-label="Ganti mode terang atau gelap"
+        ></button>
+      </div>
     </div>
   </header>
 
-  <!-- Konten Dinamis -->
+  <!-- Konten Utama -->
   <main id="app-root" class="main-content" aria-live="polite">
-    <div class="container loading-state">Memuat materi dan simulasi TKA Matematika SMP 2027...</div>
+    <div class="container loading-state">Menyiapkan ruang belajar SiapTKA Matematika SMP 2027...</div>
   </main>
 
   <!-- Footer -->
-  <footer class="site-footer">
+  <footer class="site-footer" id="main-footer">
     <div class="container footer-inner">
-      <div>
-        <strong>SiapTKA Matematika SMP 2027</strong> — Rilis Bertahap (Tahap 1: Fondasi, Bilangan Real, Dasar Aljabar, &amp; Simulasi CBT).
+      <div class="footer-brand">
+        <span class="footer-monogram">Σ</span>
+        <div>
+          <strong>SiapTKA Matematika SMP 2027</strong>
+          <div class="footer-sub">Rilis Bertahap — Tahap 1: Fondasi, Bilangan Real, Dasar Aljabar, &amp; Simulasi CBT</div>
+        </div>
       </div>
       <div class="footer-meta">
-        Mengacu pada Kerangka Asesmen Pusmendik Kemendikdasmen (Perkaban BSKAP No. 047/H/AN/2025).
+        Disusun mengacu pada Kerangka Asesmen Pusmendik Kemendikdasmen<br />
+        (Peraturan Kepala BSKAP Nomor 047/H/AN/2025)
       </div>
     </div>
   </footer>
+
+  <!-- Navigasi Bawah Khusus Mobile -->
+  <nav class="mobile-dock" id="mobile-dock" aria-label="Navigasi Mobile">
+    <button type="button" class="dock-btn active" data-nav="beranda" data-dock-icon="home">
+      <span class="dock-icon"></span>
+      <span>Beranda</span>
+    </button>
+    <button type="button" class="dock-btn" data-nav="kerangka" data-dock-icon="compass">
+      <span class="dock-icon"></span>
+      <span>Kisi-Kisi</span>
+    </button>
+    <button type="button" class="dock-btn" data-nav="materi" data-dock-icon="book">
+      <span class="dock-icon"></span>
+      <span>Materi</span>
+    </button>
+    <button type="button" class="dock-btn" data-nav="latihan" data-dock-icon="exam">
+      <span class="dock-icon"></span>
+      <span>CBT</span>
+    </button>
+  </nav>
+
+  <!-- Modal & Toast Containers -->
+  <div id="modal-root" aria-live="assertive"></div>
+  <div id="toast-root" class="toast-container" aria-live="polite"></div>
 
   <script type="module" src="/js/app.js"></script>
 </body>

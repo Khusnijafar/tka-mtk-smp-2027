@@ -478,3 +478,22 @@ Berdasarkan gabungan data pengujian tersebut, pilih semua pernyataan yang **bena
 4. Peluang empiris berhasil $= 1 - 0,12 = 0,88$ (bukan $0,82$, sehingga **Pernyataan 4 salah**).`,
   },
 ];
+
+export const SOAL_TO_MATERI = {
+  s1: 'bil-operasi',
+  s2: 'bil-estimasi',
+  s3: 'bil-faktorisasi',
+  s4: 'bil-rasio',
+  s5: 'bil-perbandingan',
+  s6: 'bil-perbandingan',
+  s7: 'bil-sifat',
+  s8: 'bil-rasio',
+  s9: 'bil-rasio',
+  s10: 'alj-bentuk',
+  s11: 'alj-plsv',
+  s12: 'alj-plsv',
+  s13: 'alj-fungsi-deret',
+  s14: 'geo-ringkasan',
+  s15: 'geo-ringkasan',
+  s16: 'dat-ringkasan',
+};

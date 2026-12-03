@@ -20,19 +20,19 @@ export const INFO_TKA = {
       kode: 'PG',
       nama: 'Pilihan Ganda Sederhana',
       deskripsi: 'Memilih tepat satu jawaban paling benar dari empat pilihan (A, B, C, atau D).',
-      ikon: '◉',
+      ikon: 'pg',
     },
     {
       kode: 'PGK-MCMA',
       nama: 'Pilihan Ganda Kompleks (MCMA)',
       deskripsi: 'Memilih lebih dari satu pernyataan/jawaban yang benar (centang semua yang tepat).',
-      ikon: '☑',
+      ikon: 'mcma',
     },
     {
       kode: 'PGK-Kategori',
       nama: 'Pilihan Ganda Kompleks Kategori',
       deskripsi: 'Menentukan kategori Benar atau Salah untuk setiap baris pernyataan secara terpisah.',
-      ikon: '⇄',
+      ikon: 'kategori',
     },
   ],
 };
@@ -123,7 +123,7 @@ export const MATRIKS_ASESMEN = [
     id: 'bilangan',
     nomor: 1,
     elemen: 'Bilangan',
-    ikon: '🔢',
+    ikon: 'numbers',
     tahapRilis: 'Tahap 1 — Modul Lengkap Tersedia',
     statusTahap: 'lengkap',
     subElemen: [
@@ -147,7 +147,7 @@ export const MATRIKS_ASESMEN = [
     id: 'aljabar',
     nomor: 2,
     elemen: 'Aljabar',
-    ikon: '📐',
+    ikon: 'algebra',
     tahapRilis: 'Tahap 1 (Dasar) & Tahap 2 (Lanjutan)',
     statusTahap: 'sebagian',
     subElemen: [
@@ -192,7 +192,7 @@ export const MATRIKS_ASESMEN = [
     id: 'geometri',
     nomor: 3,
     elemen: 'Geometri dan Pengukuran',
-    ikon: '📏',
+    ikon: 'geometry',
     tahapRilis: 'Tahap 1 (Ringkasan Rumus) & Tahap 3 (Modul Penuh)',
     statusTahap: 'ringkasan',
     subElemen: [
@@ -230,7 +230,7 @@ export const MATRIKS_ASESMEN = [
     id: 'data-peluang',
     nomor: 4,
     elemen: 'Data dan Peluang',
-    ikon: '📊',
+    ikon: 'stats',
     tahapRilis: 'Tahap 1 (Ringkasan Rumus) & Tahap 4 (Modul Penuh)',
     statusTahap: 'ringkasan',
     subElemen: [
