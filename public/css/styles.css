@@ -199,6 +199,7 @@ input:focus-visible {
   font-size: 1.24rem;
   font-weight: 600;
   letter-spacing: -0.015em;
+  white-space: nowrap;
 }
 
 .brand-title em {
@@ -213,6 +214,7 @@ input:focus-visible {
   color: var(--ink-muted);
   font-weight: 600;
   margin-top: 2px;
+  white-space: nowrap;
 }
 
 .main-nav {
@@ -224,6 +226,7 @@ input:focus-visible {
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-xs);
+  flex-shrink: 0;
 }
 
 .nav-btn {
@@ -236,6 +239,7 @@ input:focus-visible {
   padding: 0.5rem 1.05rem;
   border-radius: 999px;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.2s var(--ease);
 }
 
@@ -276,6 +280,10 @@ input:focus-visible {
 }
 
 /* Distraction-Free CBT Mode */
+body.cbt-focus-mode #main-topbar {
+  position: static;
+}
+
 body.cbt-focus-mode .main-nav,
 body.cbt-focus-mode #main-footer,
 body.cbt-focus-mode #mobile-dock {
@@ -548,7 +556,7 @@ body.cbt-focus-mode #mobile-dock {
 /* ==================== STATS & PROGRESS BARS ==================== */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
   margin-bottom: 1rem;
 }
@@ -612,13 +620,13 @@ body.cbt-focus-mode #mobile-dock {
 /* ==================== CARDS & GRIDS ==================== */
 .cards-grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.15rem;
 }
 
 .cards-grid-3 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.15rem;
 }
 
@@ -660,6 +668,7 @@ body.cbt-focus-mode #mobile-dock {
   color: var(--accent);
   display: grid;
   place-items: center;
+  flex-shrink: 0;
 }
 
 .elemen-index {
@@ -668,6 +677,7 @@ body.cbt-focus-mode #mobile-dock {
   color: var(--gold);
   font-weight: 600;
   letter-spacing: 0.06em;
+  white-space: nowrap;
 }
 
 /* ==================== BADGES ==================== */
@@ -680,6 +690,7 @@ body.cbt-focus-mode #mobile-dock {
   font-size: 0.73rem;
   font-weight: 700;
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .badge-navy {
@@ -1175,6 +1186,9 @@ body.cbt-focus-mode #mobile-dock {
 
 /* CBT Focus Topbar */
 .cbt-focus-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 45;
   background: #101d31;
   color: #f8f5ee;
   border-radius: var(--radius);
@@ -1623,7 +1637,7 @@ body.cbt-focus-mode #mobile-dock {
 .toast-container {
   position: fixed;
   right: 1.5rem;
-  bottom: 1.5rem;
+  top: 5.25rem;
   z-index: 120;
   display: grid;
   gap: 0.5rem;
@@ -1707,6 +1721,16 @@ body.cbt-focus-mode #mobile-dock {
 }
 
 /* ==================== RESPONSIF ==================== */
+@media (max-width: 1020px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cards-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 960px) {
   .materi-layout,
   .cbt-layout {
@@ -1724,7 +1748,7 @@ body.cbt-focus-mode #mobile-dock {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 840px) {
   .main-nav {
     display: none;
   }
@@ -1779,6 +1803,19 @@ body.cbt-focus-mode #mobile-dock {
   .toast-container {
     right: 1rem;
     left: 1rem;
-    bottom: 5rem;
+    top: 4.4rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .cards-grid-2,
+  .cards-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
   }
 }

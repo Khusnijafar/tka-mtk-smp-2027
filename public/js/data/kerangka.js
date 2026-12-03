@@ -124,7 +124,7 @@ export const MATRIKS_ASESMEN = [
     nomor: 1,
     elemen: 'Bilangan',
     ikon: 'numbers',
-    tahapRilis: 'Tahap 1 — Modul Lengkap Tersedia',
+    tahapRilis: 'Tahap 1 • Lengkap',
     statusTahap: 'lengkap',
     subElemen: [
       {
@@ -148,7 +148,7 @@ export const MATRIKS_ASESMEN = [
     nomor: 2,
     elemen: 'Aljabar',
     ikon: 'algebra',
-    tahapRilis: 'Tahap 1 (Dasar) & Tahap 2 (Lanjutan)',
+    tahapRilis: 'Tahap 1 • Dasar',
     statusTahap: 'sebagian',
     subElemen: [
       {
@@ -193,7 +193,7 @@ export const MATRIKS_ASESMEN = [
     nomor: 3,
     elemen: 'Geometri dan Pengukuran',
     ikon: 'geometry',
-    tahapRilis: 'Tahap 1 (Ringkasan Rumus) & Tahap 3 (Modul Penuh)',
+    tahapRilis: 'Tahap 1 • Ringkasan',
     statusTahap: 'ringkasan',
     subElemen: [
       {
@@ -231,7 +231,7 @@ export const MATRIKS_ASESMEN = [
     nomor: 4,
     elemen: 'Data dan Peluang',
     ikon: 'stats',
-    tahapRilis: 'Tahap 1 (Ringkasan Rumus) & Tahap 4 (Modul Penuh)',
+    tahapRilis: 'Tahap 1 • Ringkasan',
     statusTahap: 'ringkasan',
     subElemen: [
       {
