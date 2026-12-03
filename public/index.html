@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiapTKA Matematika SMP 2027 — Materi &amp; Simulasi CBT</title>
+  <meta
+    name="description"
+    content="Platform belajar mandiri dan simulasi latihan soal Tes Kemampuan Akademik (TKA) Matematika SMP/MTs Tahun 2027 berdasarkan Kerangka Asesmen Pusmendik Kemendikdasmen."
+  />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- KaTeX untuk rumus matematika -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    crossorigin="anonymous"
+  />
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    crossorigin="anonymous"
+  ></script>
+
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- Navigasi Utama -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#beranda" class="brand" data-nav="beranda">
+        <span class="brand-badge">∑</span>
+        <div class="brand-text">
+          <span class="brand-title">SiapTKA Matematika</span>
+          <span class="brand-sub">SMP/MTs • Menuju 2027</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Navigasi Utama">
+        <button type="button" class="nav-btn active" data-nav="beranda">Beranda</button>
+        <button type="button" class="nav-btn" data-nav="kerangka">Kisi-Kisi 2027</button>
+        <button type="button" class="nav-btn" data-nav="materi">Ruang Materi</button>
+        <button type="button" class="nav-btn" data-nav="latihan">Latihan &amp; CBT</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Konten Dinamis -->
+  <main id="app-root" class="main-content" aria-live="polite">
+    <div class="container loading-state">Memuat materi dan simulasi TKA Matematika SMP 2027...</div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>SiapTKA Matematika SMP 2027</strong> — Rilis Bertahap (Tahap 1: Fondasi, Bilangan Real, Dasar Aljabar, &amp; Simulasi CBT).
+      </div>
+      <div class="footer-meta">
+        Mengacu pada Kerangka Asesmen Pusmendik Kemendikdasmen (Perkaban BSKAP No. 047/H/AN/2025).
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
