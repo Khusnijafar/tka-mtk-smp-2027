@@ -5,25 +5,56 @@ import {
   ROADMAP_PENGEMBANGAN,
 } from './data/kerangka.js';
 import { DAFTAR_MATERI } from './data/materi.js';
-import { PAKET_SOAL_TAHAP_1, DAFTAR_SOAL, SOAL_TO_MATERI } from './data/soal.js';
+import {
+  DAFTAR_PAKET,
+  getPaketById,
+  getAvailablePackets,
+  getAllAvailableQuestions,
+} from './data/soal.js';
 import { icon } from './icons.js';
 
-const STORAGE_KEY = 'siaptka_mtk_smp_2027_v1';
+const STORAGE_KEY = 'siaptka_mtk_smp_2027_v2';
+const LEGACY_STORAGE_KEY = 'siaptka_mtk_smp_2027_v1';
 const THEME_KEY = 'siaptka_theme_v1';
 const FONT_KEY = 'siaptka_reader_font_v1';
 
 function loadProgress() {
+  const empty = { completedTopics: [], practicedByPaket: {}, bestScoreByPaket: {} };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { completedTopics: [], bestScore: null, practicedIds: [] };
-    const parsed = JSON.parse(raw);
-    return {
-      completedTopics: Array.isArray(parsed.completedTopics) ? parsed.completedTopics : [],
-      bestScore: typeof parsed.bestScore === 'number' ? parsed.bestScore : null,
-      practicedIds: Array.isArray(parsed.practicedIds) ? parsed.practicedIds : [],
-    };
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        completedTopics: Array.isArray(parsed.completedTopics) ? parsed.completedTopics : [],
+        practicedByPaket:
+          parsed.practicedByPaket && typeof parsed.practicedByPaket === 'object'
+            ? parsed.practicedByPaket
+            : {},
+        bestScoreByPaket:
+          parsed.bestScoreByPaket && typeof parsed.bestScoreByPaket === 'object'
+            ? parsed.bestScoreByPaket
+            : {},
+      };
+    }
+
+    // Migrasi otomatis dari penyimpanan v1 agar progres lama pengguna tetap aman
+    const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (legacyRaw) {
+      const legacy = JSON.parse(legacyRaw);
+      const migrated = {
+        completedTopics: Array.isArray(legacy.completedTopics) ? legacy.completedTopics : [],
+        practicedByPaket: {
+          'paket-1': Array.isArray(legacy.practicedIds) ? legacy.practicedIds : [],
+        },
+        bestScoreByPaket:
+          typeof legacy.bestScore === 'number' ? { 'paket-1': legacy.bestScore } : {},
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      return migrated;
+    }
+    return empty;
   } catch {
-    return { completedTopics: [], bestScore: null, practicedIds: [] };
+    return empty;
   }
 }
 
@@ -44,6 +75,8 @@ function loadFontSize() {
   }
 }
 
+const defaultPaket = getPaketById('paket-1');
+
 const state = {
   view: 'beranda', // 'beranda' | 'kerangka' | 'materi' | 'latihan'
   theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
@@ -59,21 +92,69 @@ const state = {
   activeTopicId: DAFTAR_MATERI[0].id,
   showContohLangkah: false,
 
-  // Latihan & CBT
+  // Latihan & CBT (Multi-Paket)
+  activePaketId: defaultPaket.id,
   quizMode: 'latihan', // 'latihan' | 'cbt'
   latihanFilter: 'semua',
   currentIndex: 0,
-  answers: {},
-  checkedMap: {},
-  flaggedMap: {},
+  answersByPaket: {},
+  checkedByPaket: {},
+  flaggedByPaket: {},
   cbtStarted: false,
   cbtFinished: false,
-  cbtSecondsLeft: PAKET_SOAL_TAHAP_1.durasiMenit * 60,
+  cbtSecondsLeft: defaultPaket.durasiMenit * 60,
   cbtTimerId: null,
 
   // Modal dialog
-  modal: null, // { title, body, confirmLabel, cancelLabel, tone, onConfirmAction }
+  modal: null,
 };
+
+function getActivePaket() {
+  return getPaketById(state.activePaketId);
+}
+
+function getPaketAnswers(paketId = state.activePaketId) {
+  if (!state.answersByPaket[paketId]) state.answersByPaket[paketId] = {};
+  return state.answersByPaket[paketId];
+}
+
+function getPaketChecked(paketId = state.activePaketId) {
+  if (!state.checkedByPaket[paketId]) state.checkedByPaket[paketId] = {};
+  return state.checkedByPaket[paketId];
+}
+
+function getPaketFlagged(paketId = state.activePaketId) {
+  if (!state.flaggedByPaket[paketId]) state.flaggedByPaket[paketId] = {};
+  return state.flaggedByPaket[paketId];
+}
+
+function getPacketPracticedIds(paketId) {
+  const arr = state.progress.practicedByPaket[paketId];
+  return Array.isArray(arr) ? arr : [];
+}
+
+function markQuestionPracticed(paketId, soalId) {
+  const list = getPacketPracticedIds(paketId);
+  if (!list.includes(soalId)) {
+    state.progress.practicedByPaket[paketId] = [...list, soalId];
+    return true;
+  }
+  return false;
+}
+
+function getOverallBestScore() {
+  const scores = Object.values(state.progress.bestScoreByPaket).filter(
+    (v) => typeof v === 'number'
+  );
+  return scores.length > 0 ? Math.max(...scores) : null;
+}
+
+function getTotalPracticedAcrossPackets() {
+  return getAvailablePackets().reduce(
+    (sum, pkt) => sum + getPacketPracticedIds(pkt.id).length,
+    0
+  );
+}
 
 // ==================== UTILITAS ====================
 function escapeHtml(str) {
@@ -180,20 +261,27 @@ function formatKunciLabel(soal) {
 }
 
 function getFilteredQuestions() {
+  const paket = getActivePaket();
   if (state.quizMode === 'cbt' || state.latihanFilter === 'semua') {
-    return DAFTAR_SOAL;
+    return paket.soal;
   }
-  return DAFTAR_SOAL.filter((s) => s.elemenId === state.latihanFilter);
+  return paket.soal.filter((s) => s.elemenId === state.latihanFilter);
 }
 
 function getElementMastery(elemenId) {
   const materiEl = DAFTAR_MATERI.filter((m) => m.elemenId === elemenId);
   const materiDone = materiEl.filter((m) => state.progress.completedTopics.includes(m.id)).length;
-  const soalEl = DAFTAR_SOAL.filter((s) => s.elemenId === elemenId);
-  const soalDone = soalEl.filter((s) => state.progress.practicedIds.includes(s.id)).length;
-  const totalUnit = materiEl.length + soalEl.length;
+  let soalTotal = 0;
+  let soalDone = 0;
+  getAvailablePackets().forEach((pkt) => {
+    const practiced = getPacketPracticedIds(pkt.id);
+    const elQuestions = pkt.soal.filter((s) => s.elemenId === elemenId);
+    soalTotal += elQuestions.length;
+    soalDone += elQuestions.filter((s) => practiced.includes(s.id)).length;
+  });
+  const totalUnit = materiEl.length + soalTotal;
   const pct = totalUnit > 0 ? Math.round(((materiDone + soalDone) / totalUnit) * 100) : 0;
-  return { materiDone, materiTotal: materiEl.length, soalDone, soalTotal: soalEl.length, pct };
+  return { materiDone, materiTotal: materiEl.length, soalDone, soalTotal, pct };
 }
 
 function formatClock(totalSeconds) {
@@ -210,15 +298,16 @@ function stopCbtTimer() {
 }
 
 function startCbtSession() {
+  const paket = getActivePaket();
   stopCbtTimer();
   state.quizMode = 'cbt';
   state.cbtStarted = true;
   state.cbtFinished = false;
   state.currentIndex = 0;
-  state.answers = {};
-  state.flaggedMap = {};
+  state.answersByPaket[paket.id] = {};
+  state.flaggedByPaket[paket.id] = {};
   state.modal = null;
-  state.cbtSecondsLeft = PAKET_SOAL_TAHAP_1.durasiMenit * 60;
+  state.cbtSecondsLeft = paket.durasiMenit * 60;
 
   state.cbtTimerId = setInterval(() => {
     state.cbtSecondsLeft -= 1;
@@ -237,23 +326,24 @@ function startCbtSession() {
 }
 
 function finishCbtSession() {
+  const paket = getActivePaket();
+  const answers = getPaketAnswers(paket.id);
   stopCbtTimer();
   state.cbtFinished = true;
   state.modal = null;
 
   let benar = 0;
-  DAFTAR_SOAL.forEach((soal) => {
-    if (isAnswerCorrect(soal, state.answers[soal.id])) {
+  paket.soal.forEach((soal) => {
+    if (isAnswerCorrect(soal, answers[soal.id])) {
       benar += 1;
-      if (!state.progress.practicedIds.includes(soal.id)) {
-        state.progress.practicedIds.push(soal.id);
-      }
+      markQuestionPracticed(paket.id, soal.id);
     }
   });
 
-  const nilai = Math.round((benar / DAFTAR_SOAL.length) * 100);
-  if (state.progress.bestScore === null || nilai > state.progress.bestScore) {
-    state.progress.bestScore = nilai;
+  const nilai = Math.round((benar / paket.soal.length) * 100);
+  const prevBest = state.progress.bestScoreByPaket[paket.id];
+  if (typeof prevBest !== 'number' || nilai > prevBest) {
+    state.progress.bestScoreByPaket[paket.id] = nilai;
   }
   saveProgress();
   render();
@@ -261,11 +351,14 @@ function finishCbtSession() {
 }
 
 function openSubmitCbtModal() {
-  const answered = DAFTAR_SOAL.filter((q) => isQuestionAnswered(q, state.answers[q.id])).length;
-  const unanswered = DAFTAR_SOAL.length - answered;
-  const flagged = DAFTAR_SOAL.filter((q) => state.flaggedMap[q.id]).length;
+  const paket = getActivePaket();
+  const answers = getPaketAnswers(paket.id);
+  const flaggedMap = getPaketFlagged(paket.id);
+  const answered = paket.soal.filter((q) => isQuestionAnswered(q, answers[q.id])).length;
+  const unanswered = paket.soal.length - answered;
+  const flagged = paket.soal.filter((q) => flaggedMap[q.id]).length;
 
-  let detail = `Anda telah menjawab ${answered} dari ${DAFTAR_SOAL.length} soal.`;
+  let detail = `Anda telah menjawab ${answered} dari ${paket.soal.length} soal pada ${paket.kode}.`;
   if (unanswered > 0 || flagged > 0) {
     const notes = [];
     if (unanswered > 0) notes.push(`${unanswered} soal belum dijawab`);
@@ -276,7 +369,7 @@ function openSubmitCbtModal() {
   }
 
   state.modal = {
-    title: 'Kumpulkan Simulasi Ujian CBT?',
+    title: `Kumpulkan Simulasi Ujian ${paket.kode}?`,
     body: `${detail} Setelah dikumpulkan, skor dan pembahasan lengkap akan langsung ditampilkan.`,
     confirmLabel: 'Ya, Kumpulkan Ujian',
     cancelLabel: 'Periksa Kembali',
@@ -313,9 +406,12 @@ function renderBeranda() {
   const totalMateri = DAFTAR_MATERI.length;
   const selesaiMateri = state.progress.completedTopics.length;
   const persenMateri = Math.round((selesaiMateri / totalMateri) * 100);
-  const soalDikuasai = state.progress.practicedIds.length;
-  const persenSoal = Math.round((soalDikuasai / DAFTAR_SOAL.length) * 100);
-  const skorTerbaik = state.progress.bestScore !== null ? `${state.progress.bestScore}` : '—';
+  const totalSoalTersedia = getAllAvailableQuestions().length;
+  const soalDikuasai = getTotalPracticedAcrossPackets();
+  const persenSoal = totalSoalTersedia > 0 ? Math.round((soalDikuasai / totalSoalTersedia) * 100) : 0;
+  const bestOverall = getOverallBestScore();
+  const skorTerbaik = bestOverall !== null ? `${bestOverall}` : '—';
+  const activePaketCount = getAvailablePackets().length;
 
   return `
     <div class="container view-fade">
@@ -332,12 +428,12 @@ function renderBeranda() {
         <div class="hero-content">
           <div class="hero-pill">
             ${icon('spark', 14)}
-            <span>Persiapan TKA SMP / MTs 2027 • Rilis Tahap 1</span>
+            <span>Persiapan TKA SMP / MTs 2027 • Paket 1 (25 Soal)</span>
           </div>
           <h1>Kuasai <em>Konsep &amp; Penalaran</em> Matematika Menuju TKA 2027</h1>
           <p>
             Ruang belajar terstruktur berdasarkan kerangka resmi <strong>Pusmendik Kemendikdasmen (${escapeHtml(INFO_TKA.dasarHukum)})</strong>.
-            Pelajari inti materi secara tenang, pahami strategi soal penalaran, lalu uji ketepatanmu melalui simulasi CBT berformat asli.
+            Pelajari inti materi secara tenang, pahami strategi soal penalaran, lalu uji ketepatanmu melalui <strong>Paket 1 (${totalSoalTersedia} soal)</strong> berformat CBT asli.
           </p>
           <div class="hero-actions">
             <button type="button" class="btn btn-gold" data-action="go-view" data-view="materi">
@@ -346,7 +442,7 @@ function renderBeranda() {
             </button>
             <button type="button" class="btn btn-ghost-light" data-action="go-view" data-view="latihan">
               ${icon('exam', 17)}
-              <span>Latihan &amp; Simulasi CBT</span>
+              <span>Latihan Paket 1 (${totalSoalTersedia} Soal)</span>
             </button>
             <button type="button" class="btn btn-ghost-light" data-action="go-view" data-view="kerangka">
               ${icon('compass', 17)}
@@ -372,8 +468,8 @@ function renderBeranda() {
             <span>Penguasaan Soal</span>
             ${icon('check', 16)}
           </div>
-          <div class="stat-value">${soalDikuasai}<span style="font-size:1.1rem;color:var(--ink-muted);font-weight:400;"> / ${DAFTAR_SOAL.length}</span></div>
-          <div class="stat-note">${persenSoal}% soal latihan dijawab benar</div>
+          <div class="stat-value">${soalDikuasai}<span style="font-size:1.1rem;color:var(--ink-muted);font-weight:400;"> / ${totalSoalTersedia}</span></div>
+          <div class="stat-note">${persenSoal}% soal Paket 1 dijawab benar</div>
           <div class="progress-track"><div class="progress-fill emerald" style="width:${persenSoal}%"></div></div>
         </div>
 
@@ -383,18 +479,18 @@ function renderBeranda() {
             ${icon('award', 16)}
           </div>
           <div class="stat-value">${skorTerbaik}</div>
-          <div class="stat-note">${state.progress.bestScore !== null ? 'Capaian tertinggi pada Mode Simulasi Ujian' : 'Mulai Simulasi CBT untuk mencatat skor'}</div>
-          <div class="progress-track"><div class="progress-fill" style="width:${state.progress.bestScore ?? 0}%"></div></div>
+          <div class="stat-note">${bestOverall !== null ? 'Capaian tertinggi pada Mode Simulasi Ujian' : 'Mulai Simulasi CBT untuk mencatat skor'}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${bestOverall ?? 0}%"></div></div>
         </div>
 
         <div class="stat-card">
           <div class="stat-top">
-            <span>Struktur Asesmen</span>
+            <span>Seri Paket Soal</span>
             ${icon('layers', 16)}
           </div>
-          <div class="stat-value">4 <span style="font-size:1.05rem;color:var(--ink-muted);font-weight:400;">Elemen</span></div>
-          <div class="stat-note">10 Sub-elemen • 3 Level Kognitif • 12 Proses Berpikir</div>
-          <div class="progress-track"><div class="progress-fill" style="width:100%;opacity:0.35"></div></div>
+          <div class="stat-value">${activePaketCount} <span style="font-size:1.05rem;color:var(--ink-muted);font-weight:400;">/ ${DAFTAR_PAKET.length} Paket</span></div>
+          <div class="stat-note">Paket 1 (25 soal) aktif • Paket 2–4 terjadwal</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${Math.round((activePaketCount / DAFTAR_PAKET.length) * 100)}%"></div></div>
         </div>
       </section>
 
@@ -898,8 +994,49 @@ function renderMateri() {
   `;
 }
 
+function renderPaketSelector() {
+  return `
+    <div class="paket-strip" role="region" aria-label="Pilih Paket Soal">
+      ${DAFTAR_PAKET.map((pkt) => {
+        const isAvailable = pkt.status === 'tersedia';
+        const isActive = pkt.id === state.activePaketId;
+        const total = isAvailable ? pkt.soal.length : pkt.targetJumlahSoal || 25;
+        const practiced = getPacketPracticedIds(pkt.id).length;
+        const best = state.progress.bestScoreByPaket[pkt.id];
+        return `
+          <button
+            type="button"
+            class="paket-card ${isActive ? 'active' : ''} ${!isAvailable ? 'upcoming' : ''}"
+            data-action="select-paket"
+            data-paket="${pkt.id}"
+            aria-pressed="${isActive}"
+          >
+            <div class="paket-card-top">
+              <span class="elemen-index">${escapeHtml(pkt.kode.toUpperCase())}</span>
+              ${
+                isAvailable
+                  ? `<span class="badge ${isActive ? 'badge-emerald' : 'badge-navy'}">${isActive ? 'Dipilih' : 'Tersedia'}</span>`
+                  : `<span class="badge badge-muted">${icon('lock', 11)} Segera</span>`
+              }
+            </div>
+            <div class="paket-card-title">${escapeHtml(pkt.judulSingkat)}</div>
+            <div class="paket-card-meta">
+              ${
+                isAvailable
+                  ? `${total} soal • ${practiced}/${total} dikuasai${typeof best === 'number' ? ` • CBT ${best}` : ''}`
+                  : `${total} soal • ${escapeHtml(pkt.tahapLabel)}`
+              }
+            </div>
+          </button>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
 function renderQuestionInput(soal, showGrading) {
-  const currentAns = state.answers[soal.id];
+  const answers = getPaketAnswers();
+  const currentAns = answers[soal.id];
 
   if (soal.bentuk === 'pg') {
     return `
@@ -1058,6 +1195,8 @@ function renderQuestionInput(soal, showGrading) {
 }
 
 function renderCbtResult() {
+  const paket = getActivePaket();
+  const answers = getPaketAnswers(paket.id);
   let totalBenar = 0;
   const statsElemen = {};
   const statsLevel = {
@@ -1066,8 +1205,8 @@ function renderCbtResult() {
     L3: { nama: 'Level 3 — Penalaran', benar: 0, total: 0 },
   };
 
-  DAFTAR_SOAL.forEach((soal) => {
-    const ok = isAnswerCorrect(soal, state.answers[soal.id]);
+  paket.soal.forEach((soal) => {
+    const ok = isAnswerCorrect(soal, answers[soal.id]);
     if (ok) totalBenar += 1;
 
     if (!statsElemen[soal.elemen]) {
@@ -1082,8 +1221,8 @@ function renderCbtResult() {
     }
   });
 
-  const skor = Math.round((totalBenar / DAFTAR_SOAL.length) * 100);
-  const waktuTerpakai = PAKET_SOAL_TAHAP_1.durasiMenit * 60 - Math.max(0, state.cbtSecondsLeft);
+  const skor = Math.round((totalBenar / paket.soal.length) * 100);
+  const waktuTerpakai = paket.durasiMenit * 60 - Math.max(0, state.cbtSecondsLeft);
   const predikat =
     skor >= 85
       ? 'Sangat Siap — Penguasaan Unggul'
@@ -1096,17 +1235,17 @@ function renderCbtResult() {
   return `
     <div class="container view-fade">
       <div class="score-banner">
-        <span class="hero-pill">${icon('award', 14)} <span>Laporan Evaluasi Simulasi CBT</span></span>
+        <span class="hero-pill">${icon('award', 14)} <span>Laporan Evaluasi Simulasi CBT • ${escapeHtml(paket.kode)}</span></span>
         <div class="score-big">${skor}</div>
         <div style="font-family:var(--font-serif);font-size:1.25rem;font-style:italic;color:var(--gold-bright);margin-bottom:0.45rem;">
           ${escapeHtml(predikat)}
         </div>
         <div style="font-size:0.96rem;color:var(--hero-muted);margin-bottom:1.5rem;">
-          Jawaban tepat <strong>${totalBenar} dari ${DAFTAR_SOAL.length} butir</strong> • Durasi pengerjaan <strong>${formatClock(waktuTerpakai)}</strong>
+          Jawaban tepat <strong>${totalBenar} dari ${paket.soal.length} butir</strong> • Durasi pengerjaan <strong>${formatClock(waktuTerpakai)}</strong>
         </div>
         <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
           <button type="button" class="btn btn-gold" data-action="start-cbt">
-            ${icon('refresh', 16)} <span>Ulangi Simulasi CBT</span>
+            ${icon('refresh', 16)} <span>Ulangi Simulasi ${escapeHtml(paket.kode)}</span>
           </button>
           <button type="button" class="btn btn-ghost-light" data-action="switch-quiz-mode" data-mode="latihan">
             ${icon('book', 16)} <span>Kembali ke Mode Latihan</span>
@@ -1164,15 +1303,15 @@ function renderCbtResult() {
 
       <div class="section-head">
         <div>
-          <span class="eyebrow">Tinjauan Jawaban</span>
-          <h2>Pembahasan Lengkap Nomor 1–${DAFTAR_SOAL.length}</h2>
+          <span class="eyebrow">Tinjauan Jawaban • ${escapeHtml(paket.kode)}</span>
+          <h2>Pembahasan Lengkap Nomor 1–${paket.soal.length}</h2>
           <p class="section-sub">Setiap soal dilengkapi tautan langsung menuju modul materi terkait apabila perlu diulas.</p>
         </div>
       </div>
 
-      ${DAFTAR_SOAL.map((soal) => {
-        const benar = isAnswerCorrect(soal, state.answers[soal.id]);
-        const targetMateriId = SOAL_TO_MATERI[soal.id];
+      ${paket.soal.map((soal) => {
+        const benar = isAnswerCorrect(soal, answers[soal.id]);
+        const targetMateriId = paket.soalToMateri[soal.id];
         return `
           <div class="review-card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.8rem;">
@@ -1185,6 +1324,8 @@ function renderCbtResult() {
                 ${benar ? `${icon('check', 13)} Jawaban Tepat` : `${icon('x', 13)} Perlu Diulas`}
               </span>
             </div>
+            ${soal.visualSvg ? `<div class="soal-visual-box">${soal.visualSvg}</div>` : ''}
+            ${soal.grup && soal.grup.visualSvg ? `<div class="soal-visual-box">${soal.grup.visualSvg}</div>` : ''}
             <div style="margin-bottom:0.85rem;">${renderRichMath(soal.pertanyaan)}</div>
             <div class="feedback-box ${benar ? 'correct' : 'incorrect'}">
               <div><strong>Kunci Jawaban Resmi:</strong> ${escapeHtml(formatKunciLabel(soal))}</div>
@@ -1210,17 +1351,23 @@ function renderCbtResult() {
 }
 
 function renderLatihan() {
+  const paket = getActivePaket();
+  const answers = getPaketAnswers(paket.id);
+  const checkedMap = getPaketChecked(paket.id);
+  const flaggedMap = getPaketFlagged(paket.id);
+
   if (state.quizMode === 'cbt' && state.cbtFinished) {
     return renderCbtResult();
   }
 
   // Layar pengantar sebelum mulai CBT
   if (state.quizMode === 'cbt' && !state.cbtStarted) {
+    const grupCount = new Set(paket.soal.filter((s) => s.grup).map((s) => s.grup.kode)).size;
     return `
       <div class="container view-fade">
         <div class="mode-banner">
           <div>
-            <span class="eyebrow">Arena Evaluasi</span>
+            <span class="eyebrow">Arena Evaluasi • ${escapeHtml(paket.kode)}</span>
             <h1 class="display-title" style="font-size:1.65rem;margin-top:0.2rem;">Simulasi Ujian CBT TKA Matematika SMP</h1>
           </div>
           <div class="segmented-control" role="tablist">
@@ -1229,23 +1376,25 @@ function renderLatihan() {
           </div>
         </div>
 
-        <div class="card" style="max-width:740px;margin:1.75rem auto;padding:clamp(1.75rem,4vw,2.75rem);">
-          <span class="badge badge-gold" style="margin-bottom:0.85rem;">${icon('exam', 14)} ${escapeHtml(PAKET_SOAL_TAHAP_1.judul)}</span>
+        ${renderPaketSelector()}
+
+        <div class="card" style="max-width:740px;margin:1.35rem auto;padding:clamp(1.75rem,4vw,2.75rem);">
+          <span class="badge badge-gold" style="margin-bottom:0.85rem;">${icon('exam', 14)} ${escapeHtml(paket.judul)}</span>
           <h2 class="display-title" style="font-size:clamp(1.5rem,3vw,2rem);margin-bottom:0.75rem;">
             Siap Memasuki Ruang Ujian Fokus?
           </h2>
-          <p style="margin-bottom:1.35rem;font-size:0.97rem;">${escapeHtml(PAKET_SOAL_TAHAP_1.deskripsi)}</p>
+          <p style="margin-bottom:1.35rem;font-size:0.97rem;">${escapeHtml(paket.deskripsi)}</p>
 
           <div class="proses-list" style="margin-bottom:1.65rem;">
-            <div class="proses-row"><strong>Komposisi Instrumen:</strong> ${DAFTAR_SOAL.length} butir soal (PG Sederhana, PGK MCMA, PGK Kategori Benar/Salah, serta 2 paket Soal Grup).</div>
-            <div class="proses-row"><strong>Alokasi Waktu:</strong> ${PAKET_SOAL_TAHAP_1.durasiMenit} menit hitung mundur otomatis dalam mode layar fokus bebas distraksi.</div>
+            <div class="proses-row"><strong>Komposisi Instrumen:</strong> ${paket.soal.length} butir soal (PG Sederhana, PGK MCMA, PGK Kategori Benar/Salah, serta ${grupCount} paket Soal Grup berstimulus).</div>
+            <div class="proses-row"><strong>Alokasi Waktu:</strong> ${paket.durasiMenit} menit hitung mundur otomatis dalam mode layar fokus bebas distraksi.</div>
             <div class="proses-row"><strong>Standar Ketepatan:</strong> Untuk PGK MCMA &amp; Kategori, seluruh pernyataan harus dijawab sesuai kunci agar bernilai benar penuh.</div>
             <div class="proses-row"><strong>Rapor Diagnostik:</strong> Evaluasi per elemen materi &amp; level kognitif (L1, L2, L3) disertai pembahasan lengkap setelah ujian selesai.</div>
           </div>
 
           <button type="button" class="btn btn-primary" data-action="start-cbt">
             ${icon('clock', 17)}
-            <span>Mulai Simulasi CBT (${PAKET_SOAL_TAHAP_1.durasiMenit} Menit)</span>
+            <span>Mulai Simulasi ${escapeHtml(paket.kode)} (${paket.durasiMenit} Menit)</span>
             ${icon('arrowRight', 16)}
           </button>
         </div>
@@ -1258,11 +1407,11 @@ function renderLatihan() {
     state.currentIndex = 0;
   }
   const soal = questions[state.currentIndex];
-  const isFlagged = Boolean(state.flaggedMap[soal.id]);
-  const isChecked = state.quizMode === 'latihan' && Boolean(state.checkedMap[soal.id]);
-  const answeredCount = questions.filter((q) => isQuestionAnswered(q, state.answers[q.id])).length;
+  const isFlagged = Boolean(flaggedMap[soal.id]);
+  const isChecked = state.quizMode === 'latihan' && Boolean(checkedMap[soal.id]);
+  const answeredCount = questions.filter((q) => isQuestionAnswered(q, answers[q.id])).length;
   const pctAnswered = Math.round((answeredCount / questions.length) * 100);
-  const targetMateriId = SOAL_TO_MATERI[soal.id];
+  const targetMateriId = paket.soalToMateri[soal.id];
 
   const bentukBadge =
     soal.bentuk === 'pg'
@@ -1271,12 +1420,13 @@ function renderLatihan() {
         ? 'PGK • Pilih Lebih dari Satu'
         : 'PGK • Kategori Benar/Salah';
 
+  const countByElemen = (elId) => paket.soal.filter((s) => s.elemenId === elId).length;
   const elemenChips = [
-    { id: 'semua', label: `Semua (${DAFTAR_SOAL.length})`, ic: 'layers' },
-    { id: 'bilangan', label: 'Bilangan', ic: 'numbers' },
-    { id: 'aljabar', label: 'Aljabar', ic: 'algebra' },
-    { id: 'geometri', label: 'Geometri', ic: 'geometry' },
-    { id: 'data-peluang', label: 'Data & Peluang', ic: 'stats' },
+    { id: 'semua', label: `Semua (${paket.soal.length})`, ic: 'layers' },
+    { id: 'bilangan', label: `Bilangan (${countByElemen('bilangan')})`, ic: 'numbers' },
+    { id: 'aljabar', label: `Aljabar (${countByElemen('aljabar')})`, ic: 'algebra' },
+    { id: 'geometri', label: `Geometri (${countByElemen('geometri')})`, ic: 'geometry' },
+    { id: 'data-peluang', label: `Data & Peluang (${countByElemen('data-peluang')})`, ic: 'stats' },
   ];
 
   return `
@@ -1286,8 +1436,8 @@ function renderLatihan() {
           ? `
         <div class="cbt-focus-bar">
           <div>
-            <div style="font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold-bright);font-weight:700;">Mode Ujian Fokus CBT</div>
-            <div style="font-family:var(--font-serif);font-size:1.15rem;">${escapeHtml(PAKET_SOAL_TAHAP_1.judul)}</div>
+            <div style="font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold-bright);font-weight:700;">Mode Ujian Fokus CBT • ${escapeHtml(paket.kode)}</div>
+            <div style="font-family:var(--font-serif);font-size:1.15rem;">${escapeHtml(paket.judul)}</div>
           </div>
 
           <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
@@ -1304,14 +1454,16 @@ function renderLatihan() {
           : `
         <div class="mode-banner">
           <div>
-            <span class="eyebrow">Latihan Mandiri</span>
-            <h1 class="display-title" style="font-size:1.6rem;margin-top:0.2rem;">Bank Soal &amp; Pembahasan Terbimbing</h1>
+            <span class="eyebrow">Latihan Terbimbing • ${escapeHtml(paket.kode)} (${paket.soal.length} Soal)</span>
+            <h1 class="display-title" style="font-size:1.6rem;margin-top:0.2rem;">${escapeHtml(paket.judul)}</h1>
           </div>
           <div class="segmented-control" role="tablist">
             <button type="button" class="active" data-action="switch-quiz-mode" data-mode="latihan">Latihan Terbimbing</button>
             <button type="button" data-action="switch-quiz-mode" data-mode="cbt">Simulasi Ujian CBT</button>
           </div>
         </div>
+
+        ${renderPaketSelector()}
 
         <div class="filter-bar" style="margin-bottom:1.25rem;">
           ${elemenChips
@@ -1352,10 +1504,13 @@ function renderLatihan() {
             <div class="stimulus-box">
               <div class="stimulus-title">${escapeHtml(soal.grup.judul)}</div>
               <div>${renderRichMath(soal.grup.wacana)}</div>
+              ${soal.grup.visualSvg ? `<div class="soal-visual-box">${soal.grup.visualSvg}</div>` : ''}
             </div>
           `
               : ''
           }
+
+          ${soal.visualSvg ? `<div class="soal-visual-box">${soal.visualSvg}</div>` : ''}
 
           <div class="q-stem">${renderRichMath(soal.pertanyaan)}</div>
 
@@ -1364,7 +1519,7 @@ function renderLatihan() {
           ${
             isChecked
               ? (() => {
-                  const tepat = isAnswerCorrect(soal, state.answers[soal.id]);
+                  const tepat = isAnswerCorrect(soal, answers[soal.id]);
                   return `
                     <div class="feedback-box ${tepat ? 'correct' : 'incorrect'}">
                       <div style="display:flex;align-items:center;gap:0.45rem;font-weight:700;font-size:0.98rem;">
@@ -1450,7 +1605,7 @@ function renderLatihan() {
         <aside class="cbt-sidepanel" aria-label="Navigasi Nomor Soal">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <strong style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.9rem;">
-              ${icon('grid', 15)} <span>Navigasi Nomor</span>
+              ${icon('grid', 15)} <span>${escapeHtml(paket.kode)} • Nomor</span>
             </strong>
             <span style="font-size:0.78rem;color:var(--ink-muted);font-family:var(--font-mono);">${answeredCount}/${questions.length}</span>
           </div>
@@ -1462,8 +1617,8 @@ function renderLatihan() {
           <div class="num-grid">
             ${questions
               .map((q, idx) => {
-                const ans = isQuestionAnswered(q, state.answers[q.id]);
-                const flg = Boolean(state.flaggedMap[q.id]);
+                const ans = isQuestionAnswered(q, answers[q.id]);
+                const flg = Boolean(flaggedMap[q.id]);
                 const cls = [
                   'num-btn',
                   idx === state.currentIndex ? 'current' : '',
@@ -1495,7 +1650,7 @@ function renderLatihan() {
           `
               : `
             <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" data-action="ask-reset-latihan">
-              ${icon('refresh', 14)} <span>Reset Jawaban Latihan</span>
+              ${icon('refresh', 14)} <span>Reset Jawaban ${escapeHtml(paket.kode)}</span>
             </button>
           `
           }
@@ -1679,6 +1834,25 @@ document.addEventListener('click', (e) => {
     }
     saveProgress();
     render();
+  } else if (action === 'select-paket') {
+    const targetId = actionEl.dataset.paket;
+    const pkt = DAFTAR_PAKET.find((p) => p.id === targetId);
+    if (!pkt) return;
+    if (pkt.status !== 'tersedia') {
+      showToast(`${pkt.kode} (${pkt.targetJumlahSoal || 25} soal) hadir pada ${pkt.tahapLabel.split('•')[0].trim()}`);
+      return;
+    }
+    if (state.activePaketId !== pkt.id) {
+      stopCbtTimer();
+      state.activePaketId = pkt.id;
+      state.latihanFilter = 'semua';
+      state.currentIndex = 0;
+      state.cbtStarted = false;
+      state.cbtFinished = false;
+      state.cbtSecondsLeft = pkt.durasiMenit * 60;
+      render();
+      showToast(`Beralih ke ${pkt.kode} (${pkt.soal.length} soal)`);
+    }
   } else if (action === 'switch-quiz-mode') {
     const mode = actionEl.dataset.mode;
     stopCbtTimer();
@@ -1707,13 +1881,14 @@ document.addEventListener('click', (e) => {
   } else if (action === 'ask-reset-latihan') {
     openResetLatihanModal();
   } else if (action === 'confirm-reset-latihan') {
+    const paket = getActivePaket();
     state.modal = null;
-    state.answers = {};
-    state.checkedMap = {};
-    state.flaggedMap = {};
+    state.answersByPaket[paket.id] = {};
+    state.checkedByPaket[paket.id] = {};
+    state.flaggedByPaket[paket.id] = {};
     state.currentIndex = 0;
     render();
-    showToast('Jawaban latihan telah dibersihkan');
+    showToast(`Jawaban latihan ${paket.kode} telah dibersihkan`);
   } else if (action === 'close-modal') {
     state.modal = null;
     renderModal();
@@ -1743,20 +1918,23 @@ document.addEventListener('click', (e) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } else if (action === 'toggle-flag') {
     const id = actionEl.dataset.soal;
-    state.flaggedMap[id] = !state.flaggedMap[id];
+    const flaggedMap = getPaketFlagged();
+    flaggedMap[id] = !flaggedMap[id];
     render();
   } else if (action === 'check-latihan') {
+    const paket = getActivePaket();
+    const answers = getPaketAnswers(paket.id);
+    const checkedMap = getPaketChecked(paket.id);
     const id = actionEl.dataset.soal;
-    const soal = DAFTAR_SOAL.find((s) => s.id === id);
+    const soal = paket.soal.find((s) => s.id === id);
     if (!soal) return;
-    if (!isQuestionAnswered(soal, state.answers[id])) {
+    if (!isQuestionAnswered(soal, answers[id])) {
       showToast('Pilih jawaban terlebih dahulu sebelum memeriksa');
       return;
     }
-    state.checkedMap[id] = true;
-    if (isAnswerCorrect(soal, state.answers[id])) {
-      if (!state.progress.practicedIds.includes(id)) {
-        state.progress.practicedIds.push(id);
+    checkedMap[id] = true;
+    if (isAnswerCorrect(soal, answers[id])) {
+      if (markQuestionPracticed(paket.id, id)) {
         saveProgress();
       }
     }
@@ -1782,30 +1960,33 @@ document.addEventListener('change', (e) => {
   if (!action) return;
 
   const soalId = el.dataset.soal;
+  const answers = getPaketAnswers();
+  const checkedMap = getPaketChecked();
+
   if (action === 'answer-pg') {
-    state.answers[soalId] = el.value;
-    delete state.checkedMap[soalId];
+    answers[soalId] = el.value;
+    delete checkedMap[soalId];
     render();
   } else if (action === 'answer-mcma') {
-    const prev = Array.isArray(state.answers[soalId]) ? [...state.answers[soalId]] : [];
+    const prev = Array.isArray(answers[soalId]) ? [...answers[soalId]] : [];
     if (el.checked) {
       if (!prev.includes(el.value)) prev.push(el.value);
     } else {
       const idx = prev.indexOf(el.value);
       if (idx >= 0) prev.splice(idx, 1);
     }
-    state.answers[soalId] = prev;
-    delete state.checkedMap[soalId];
+    answers[soalId] = prev;
+    delete checkedMap[soalId];
     render();
   } else if (action === 'answer-kategori') {
     const pId = el.dataset.pernyataan;
     const prev =
-      state.answers[soalId] && typeof state.answers[soalId] === 'object'
-        ? { ...state.answers[soalId] }
+      answers[soalId] && typeof answers[soalId] === 'object'
+        ? { ...answers[soalId] }
         : {};
     prev[pId] = el.value;
-    state.answers[soalId] = prev;
-    delete state.checkedMap[soalId];
+    answers[soalId] = prev;
+    delete checkedMap[soalId];
     render();
   }
 });
@@ -1830,6 +2011,10 @@ document.addEventListener('keydown', (e) => {
 
   if (!inQuizActive) return;
 
+  const paket = getActivePaket();
+  const answers = getPaketAnswers(paket.id);
+  const checkedMap = getPaketChecked(paket.id);
+  const flaggedMap = getPaketFlagged(paket.id);
   const questions = getFilteredQuestions();
   const soal = questions[state.currentIndex];
   if (!soal) return;
@@ -1844,20 +2029,19 @@ document.addEventListener('keydown', (e) => {
     render();
   } else if (e.key.toLowerCase() === 'f') {
     e.preventDefault();
-    state.flaggedMap[soal.id] = !state.flaggedMap[soal.id];
+    flaggedMap[soal.id] = !flaggedMap[soal.id];
     render();
   } else if (soal.bentuk === 'pg' && ['a', 'b', 'c', 'd'].includes(e.key.toLowerCase())) {
     const keyUpper = e.key.toUpperCase();
     if (soal.opsi.some((o) => o.id === keyUpper)) {
-      state.answers[soal.id] = keyUpper;
-      delete state.checkedMap[soal.id];
+      answers[soal.id] = keyUpper;
+      delete checkedMap[soal.id];
       render();
     }
   } else if (e.key === 'Enter' && state.quizMode === 'latihan') {
-    if (isQuestionAnswered(soal, state.answers[soal.id])) {
-      state.checkedMap[soal.id] = true;
-      if (isAnswerCorrect(soal, state.answers[soal.id]) && !state.progress.practicedIds.includes(soal.id)) {
-        state.progress.practicedIds.push(soal.id);
+    if (isQuestionAnswered(soal, answers[soal.id])) {
+      checkedMap[soal.id] = true;
+      if (isAnswerCorrect(soal, answers[soal.id]) && markQuestionPracticed(paket.id, soal.id)) {
         saveProgress();
       }
       render();

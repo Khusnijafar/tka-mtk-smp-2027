@@ -260,40 +260,40 @@ export const MATRIKS_ASESMEN = [
 export const ROADMAP_PENGEMBANGAN = [
   {
     tahap: 'Tahap 1',
-    judul: 'Fondasi, Kisi-Kisi 2027, Bilangan Real & Mesin Simulasi CBT',
+    judul: 'Fondasi, Kisi-Kisi 2027, Bilangan Real & Paket 1 (25 Soal)',
     status: 'aktif',
     rincian: [
       'Pemetaan utuh Matriks Asesmen & 12 Proses Berpikir resmi Pusmendik',
       '6 Modul Materi Lengkap Bilangan Real + 2 Modul Awal Aljabar + Ringkasan Rumus Geometri & Data',
-      'Mesin Simulasi CBT 3 Format Asli (PG, PGK MCMA, PGK Kategori Benar/Salah) & Soal Grup',
-      'Paket Latihan Tahap 1 (16 Butir Soal Terkurasi beserta Pembahasan Langkah demi Langkah)',
+      'Mesin Simulasi CBT 3 Format Asli (PG, PGK MCMA, PGK Kategori Benar/Salah) & 3 Soal Grup',
+      'Latihan Terbimbing & Simulasi CBT Paket 1 lengkap (25 Butir Soal setara TKA asli beserta ilustrasi SVG & pembahasan)',
     ],
   },
   {
     tahap: 'Tahap 2',
-    judul: 'Pendalaman Aljabar, Fungsi, serta Barisan & Deret',
+    judul: 'Pendalaman Aljabar, Fungsi, Barisan-Deret & Paket 2',
     status: 'berikutnya',
     rincian: [
       'Modul interaktif SPLDV kontekstual, Relasi & Fungsi, serta Pola Bilangan/Aritmetika/Geometri',
-      'Penambahan 20 butir soal drill khusus Aljabar level Aplikasi & Penalaran',
+      'Rilis Paket 2 (25 butir soal latihan & simulasi baru dengan fokus Aljabar & Penalaran)',
     ],
   },
   {
     tahap: 'Tahap 3',
-    judul: 'Visualisasi Geometri, Transformasi, dan Pengukuran',
+    judul: 'Visualisasi Geometri, Transformasi, Pengukuran & Paket 3',
     status: 'rencana',
     rincian: [
       'Ilustrasi interaktif Garis Sejajar, Kesebangunan, Jaring-Jaring, dan Transformasi Koordinat',
-      'Bank soal bangun gabungan & optimasi bahan (luas/volume kontekstual)',
+      'Rilis Paket 3 (25 butir soal latihan & simulasi bangun gabungan & optimasi luas/volume)',
     ],
   },
   {
     tahap: 'Tahap 4',
-    judul: 'Statistika, Peluang, & Paket Tryout Penuh TKA 2027',
+    judul: 'Statistika, Peluang & Paket 4 Tryout Penuh TKA 2027',
     status: 'rencana',
     rincian: [
       'Modul analisis multi-grafik, penaksiran rata-rata gabungan, dan frekuensi relatif',
-      'Simulasi Tryout Penuh berwaktu beserta analisis kesiapan individu menuju TKA 2027',
+      'Rilis Paket 4 (25 butir soal Tryout Penuh beserta analisis kesiapan individu menuju TKA 2027)',
     ],
   },
 ];

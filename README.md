@@ -20,10 +20,10 @@ Platform belajar mandiri dan simulasi latihan soal **Tes Kemampuan Akademik (TKA
 
 ## Peta Jalan Pengembangan Bertahap
 
-- [x] **Tahap 1 (Saat Ini):** Fondasi platform, Kisi-Kisi & Matriks Resmi 2027, Materi Lengkap Elemen 1 (*Bilangan Real*) + Pengantar *Aljabar*, Mesin CBT 3 Format Soal, dan Paket Soal Tahap 1 (16 butir soal lintas elemen & format).
-- [ ] **Tahap 2:** Materi Lengkap Elemen 2 (*Aljabar*: SPLDV, Relasi & Fungsi, Barisan & Deret) + Paket Drill Aljabar.
-- [ ] **Tahap 3:** Materi Lengkap Elemen 3 (*Geometri & Pengukuran*: Sudut & Garis Sejajar, Pythagoras, Kesebangunan, Transformasi, Bangun Datar & Ruang) + Ilustrasi SVG Interaktif.
-- [ ] **Tahap 4:** Materi Lengkap Elemen 4 (*Data & Peluang*) + Paket Tryout Penuh TKA Matematika SMP 2027.
+- [x] **Tahap 1 (Saat Ini):** Fondasi platform editorial, Kisi-Kisi & Matriks Resmi 2027, Materi Lengkap Elemen 1 (*Bilangan Real*) + Dasar *Aljabar*, Mesin CBT 3 Format Soal, dan **Latihan Terbimbing & Simulasi CBT Paket 1 (25 butir soal lengkap setara TKA asli)**.
+- [ ] **Tahap 2:** Materi Lengkap Elemen 2 (*Aljabar*: SPLDV, Relasi & Fungsi, Barisan & Deret) + **Paket 2 (25 soal)**.
+- [ ] **Tahap 3:** Materi Lengkap Elemen 3 (*Geometri & Pengukuran*: Sudut & Garis Sejajar, Pythagoras, Kesebangunan, Transformasi, Bangun Datar & Ruang) + **Paket 3 (25 soal)**.
+- [ ] **Tahap 4:** Materi Lengkap Elemen 4 (*Data & Peluang*) + **Paket 4 Tryout Penuh TKA Matematika SMP 2027 (25 soal)**.
 
 ## Struktur Proyek
 
@@ -33,12 +33,15 @@ Platform belajar mandiri dan simulasi latihan soal **Tes Kemampuan Akademik (TKA
 ├── public/                       # Direktori statis yang dipublikasikan
 │   ├── index.html                # Halaman utama aplikasi (SPA)
 │   ├── css/
-│   │   └── styles.css            # Desain antarmuka responsif & mode CBT
+│   │   └── styles.css            # Desain editorial akademis & mode malam
 │   └── js/
-│       ├── app.js                # Logika utama navigasi, progres, & mesin CBT
+│       ├── app.js                # Logika navigasi, multi-paket, progres, & CBT
+│       ├── icons.js              # Kumpulan ikon SVG minimalis
 │       └── data/
 │           ├── kerangka.js       # Data matriks asesmen & level kognitif resmi
 │           ├── materi.js         # Modul bahan ajar & contoh terbimbing
-│           └── soal.js           # Bank soal latihan & simulasi CBT
+│           ├── soal.js           # Registry multi-paket soal (Paket 1, 2, dst.)
+│           └── paket/
+│               └── paket-1.js    # Bank soal Paket 1 (25 soal + diagram SVG)
 └── README.md
 ```

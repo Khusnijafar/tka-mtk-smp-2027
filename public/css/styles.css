@@ -1273,6 +1273,95 @@ body.cbt-focus-mode #mobile-dock {
   margin-bottom: 0.45rem;
 }
 
+/* Pemilih Paket Soal (Paket 1, Paket 2, dst.) */
+.paket-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.35rem;
+}
+
+.paket-card {
+  text-align: left;
+  font-family: inherit;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.95rem 1.05rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  transition: all 0.18s var(--ease);
+}
+
+.paket-card:hover {
+  border-color: var(--gold-border);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.paket-card.active {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  box-shadow: 0 0 0 3px var(--gold-soft);
+}
+
+.paket-card.upcoming {
+  opacity: 0.72;
+  background: var(--bg);
+  border-style: dashed;
+}
+
+.paket-card.upcoming:hover {
+  opacity: 0.92;
+  transform: none;
+  box-shadow: none;
+}
+
+.paket-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.paket-card-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1.02rem;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.paket-card-meta {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+/* Visual Diagram SVG dalam Soal */
+.soal-visual-box {
+  margin: 0.95rem 0 1.25rem;
+  padding: 1rem 1.15rem;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  display: flex;
+  justify-content: center;
+}
+
+.stimulus-box .soal-visual-box {
+  background: var(--surface);
+  margin: 0.85rem 0 0.25rem;
+}
+
+.soal-svg {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  display: block;
+}
+
 .q-stem {
   font-size: 1.04rem;
   line-height: 1.74;
@@ -1449,20 +1538,20 @@ body.cbt-focus-mode #mobile-dock {
 
 .num-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.5rem;
-  margin-block: 0.85rem 1.15rem;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.42rem;
+  margin-block: 0.85rem 1.1rem;
 }
 
 .num-btn {
-  height: 42px;
-  border-radius: 10px;
+  height: 38px;
+  border-radius: 9px;
   border: 1.5px solid var(--border-strong);
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-mono);
   font-weight: 600;
-  font-size: 0.86rem;
+  font-size: 0.83rem;
   cursor: pointer;
   transition: all 0.15s var(--ease);
 }
@@ -1722,7 +1811,8 @@ body.cbt-focus-mode #mobile-dock {
 
 /* ==================== RESPONSIF ==================== */
 @media (max-width: 1020px) {
-  .stats-grid {
+  .stats-grid,
+  .paket-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1815,7 +1905,8 @@ body.cbt-focus-mode #mobile-dock {
 }
 
 @media (max-width: 520px) {
-  .stats-grid {
+  .stats-grid,
+  .paket-strip {
     grid-template-columns: 1fr;
   }
 }
