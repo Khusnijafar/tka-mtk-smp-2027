@@ -18,6 +18,21 @@ const LEGACY_STORAGE_KEY = 'siaptka_mtk_smp_2027_v1';
 const THEME_KEY = 'siaptka_theme_v1';
 const FONT_KEY = 'siaptka_reader_font_v1';
 
+function sanitizeCompletedTopics(list) {
+  if (!Array.isArray(list)) return [];
+  const validIds = new Set(DAFTAR_MATERI.map((m) => m.id));
+  const out = new Set();
+  list.forEach((id) => {
+    if (id === 'alj-fungsi-deret') {
+      out.add('alj-fungsi');
+      out.add('alj-barisan-deret');
+    } else if (validIds.has(id)) {
+      out.add(id);
+    }
+  });
+  return [...out];
+}
+
 function loadProgress() {
   const empty = { completedTopics: [], practicedByPaket: {}, bestScoreByPaket: {} };
   try {
@@ -25,7 +40,7 @@ function loadProgress() {
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
-        completedTopics: Array.isArray(parsed.completedTopics) ? parsed.completedTopics : [],
+        completedTopics: sanitizeCompletedTopics(parsed.completedTopics),
         practicedByPaket:
           parsed.practicedByPaket && typeof parsed.practicedByPaket === 'object'
             ? parsed.practicedByPaket
@@ -42,7 +57,7 @@ function loadProgress() {
     if (legacyRaw) {
       const legacy = JSON.parse(legacyRaw);
       const migrated = {
-        completedTopics: Array.isArray(legacy.completedTopics) ? legacy.completedTopics : [],
+        completedTopics: sanitizeCompletedTopics(legacy.completedTopics),
         practicedByPaket: {
           'paket-1': Array.isArray(legacy.practicedIds) ? legacy.practicedIds : [],
         },
@@ -428,12 +443,12 @@ function renderBeranda() {
         <div class="hero-content">
           <div class="hero-pill">
             ${icon('spark', 14)}
-            <span>Persiapan TKA SMP / MTs 2027 • Paket 1 (25 Soal)</span>
+            <span>Persiapan TKA SMP / MTs 2027 • Tahap 2 (Paket 1 &amp; 2 — ${totalSoalTersedia} Soal)</span>
           </div>
           <h1>Kuasai <em>Konsep &amp; Penalaran</em> Matematika Menuju TKA 2027</h1>
           <p>
             Ruang belajar terstruktur berdasarkan kerangka resmi <strong>Pusmendik Kemendikdasmen (${escapeHtml(INFO_TKA.dasarHukum)})</strong>.
-            Pelajari inti materi secara tenang, pahami strategi soal penalaran, lalu uji ketepatanmu melalui <strong>Paket 1 (${totalSoalTersedia} soal)</strong> berformat CBT asli.
+            Pelajari modul lengkap <strong>Bilangan &amp; Aljabar</strong> secara tenang, lalu uji ketepatanmu melalui <strong>Paket 1 &amp; Paket 2 (${totalSoalTersedia} soal)</strong> berformat CBT asli.
           </p>
           <div class="hero-actions">
             <button type="button" class="btn btn-gold" data-action="go-view" data-view="materi">
@@ -442,7 +457,7 @@ function renderBeranda() {
             </button>
             <button type="button" class="btn btn-ghost-light" data-action="go-view" data-view="latihan">
               ${icon('exam', 17)}
-              <span>Latihan Paket 1 (${totalSoalTersedia} Soal)</span>
+              <span>Latihan Paket 1–2 (${totalSoalTersedia} Soal)</span>
             </button>
             <button type="button" class="btn btn-ghost-light" data-action="go-view" data-view="kerangka">
               ${icon('compass', 17)}
@@ -459,7 +474,7 @@ function renderBeranda() {
             ${icon('book', 16)}
           </div>
           <div class="stat-value">${selesaiMateri}<span style="font-size:1.1rem;color:var(--ink-muted);font-weight:400;"> / ${totalMateri}</span></div>
-          <div class="stat-note">${persenMateri}% topik Tahap 1 telah selesai dipelajari</div>
+          <div class="stat-note">${persenMateri}% dari ${totalMateri} modul selesai dipelajari</div>
           <div class="progress-track"><div class="progress-fill" style="width:${persenMateri}%"></div></div>
         </div>
 
@@ -469,7 +484,7 @@ function renderBeranda() {
             ${icon('check', 16)}
           </div>
           <div class="stat-value">${soalDikuasai}<span style="font-size:1.1rem;color:var(--ink-muted);font-weight:400;"> / ${totalSoalTersedia}</span></div>
-          <div class="stat-note">${persenSoal}% soal Paket 1 dijawab benar</div>
+          <div class="stat-note">${persenSoal}% soal lintas Paket 1 &amp; 2 dijawab benar</div>
           <div class="progress-track"><div class="progress-fill emerald" style="width:${persenSoal}%"></div></div>
         </div>
 
@@ -489,7 +504,7 @@ function renderBeranda() {
             ${icon('layers', 16)}
           </div>
           <div class="stat-value">${activePaketCount} <span style="font-size:1.05rem;color:var(--ink-muted);font-weight:400;">/ ${DAFTAR_PAKET.length} Paket</span></div>
-          <div class="stat-note">Paket 1 (25 soal) aktif • Paket 2–4 terjadwal</div>
+          <div class="stat-note">Paket 1 &amp; 2 (${totalSoalTersedia} soal) aktif • Paket 3–4 terjadwal</div>
           <div class="progress-track"><div class="progress-fill" style="width:${Math.round((activePaketCount / DAFTAR_PAKET.length) * 100)}%"></div></div>
         </div>
       </section>
@@ -586,11 +601,13 @@ function renderBeranda() {
       <div class="roadmap-list">
         ${ROADMAP_PENGEMBANGAN.map((rm) => {
           const badge =
-            rm.status === 'aktif'
-              ? '<span class="badge badge-emerald">Aktif Saat Ini</span>'
-              : rm.status === 'berikutnya'
-                ? '<span class="badge badge-gold">Tahap Berikutnya</span>'
-                : '<span class="badge badge-muted">Terjadwal</span>';
+            rm.status === 'selesai'
+              ? `<span class="badge badge-emerald">${icon('check', 12)} Selesai</span>`
+              : rm.status === 'aktif'
+                ? '<span class="badge badge-gold">Rilis Saat Ini</span>'
+                : rm.status === 'berikutnya'
+                  ? '<span class="badge badge-navy">Tahap Berikutnya</span>'
+                  : '<span class="badge badge-muted">Terjadwal</span>';
           return `
             <div class="roadmap-card ${rm.status === 'aktif' ? 'aktif' : ''}">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.55rem;">
@@ -807,9 +824,9 @@ function renderMateri() {
     <div class="container view-fade">
       <div class="section-head" style="margin-top:0;">
         <div>
-          <span class="eyebrow">Pustaka Konsep • Tahap 1</span>
+          <span class="eyebrow">Pustaka Konsep • Tahap 2</span>
           <h1 class="display-title" style="font-size:clamp(1.6rem,3vw,2.2rem);margin-top:0.25rem;">Ruang Materi Matematika SMP</h1>
-          <p class="section-sub">Rumus inti, catatan strategis soal penalaran, dan contoh soal terbimbing.</p>
+          <p class="section-sub">Rumus inti, ilustrasi visual, catatan strategis soal penalaran, dan contoh soal terbimbing.</p>
         </div>
         <div class="search-bar">
           <span class="search-icon">${icon('search', 16)}</span>
@@ -891,7 +908,7 @@ function renderMateri() {
                       <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
                         <span class="badge badge-navy">${escapeHtml(currentTopic.elemenNama)} • ${escapeHtml(currentTopic.kodeSub)}</span>
                         <span class="badge ${currentTopic.statusModul === 'lengkap' ? 'badge-emerald' : 'badge-gold'}">
-                          ${currentTopic.statusModul === 'lengkap' ? 'Modul Lengkap Tahap 1' : 'Ringkasan Rumus Esensial'}
+                          ${currentTopic.statusModul === 'lengkap' ? 'Modul Lengkap' : 'Ringkasan Rumus Esensial'}
                         </span>
                         <span class="badge badge-muted">${icon('clock', 12)} ~${currentTopic.estimasiMenit} mnt</span>
                       </div>
@@ -917,6 +934,15 @@ function renderMateri() {
 
                     <h2>${escapeHtml(currentTopic.judul)}</h2>
                     <p class="reader-lead">${escapeHtml(currentTopic.ringkasan)}</p>
+
+                    ${
+                      currentTopic.visualSvg
+                        ? `<div class="soal-visual-box" style="flex-direction:column;align-items:center;gap:0.5rem;">
+                            ${currentTopic.visualSvg}
+                            <span style="font-size:0.75rem;color:var(--ink-muted);letter-spacing:0.04em;">Ilustrasi Visual Konsep • ${escapeHtml(currentTopic.kodeSub)}</span>
+                          </div>`
+                        : ''
+                    }
 
                     <div class="poin-box">
                       <h3>${icon('book', 18)} <span>Konsep &amp; Rumus Kunci</span></h3>

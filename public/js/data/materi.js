@@ -1,7 +1,121 @@
 // Modul Bahan Materi Persiapan TKA Matematika SMP 2027
-// Tahap 1: Fokus Mendalam Elemen Bilangan Real + Dasar Aljabar + Ringkasan Rumus Geometri & Data-Peluang
+// Tahap 2: Elemen Bilangan Real (Lengkap) + Elemen Aljabar (Lengkap + Diagram SVG) + Ringkasan Rumus Geometri & Data-Peluang
 
 const r = String.raw;
+
+const SVG_MATERI_SPLDV = `
+<svg class="soal-svg" viewBox="0 0 390 225" role="img" aria-label="Grafik perpotongan dua garis linear SPLDV di titik (3, 2)">
+  <!-- Grid tipis -->
+  <g stroke="var(--border)" stroke-width="1">
+    <line x1="90" y1="24" x2="90" y2="194" />
+    <line x1="140" y1="24" x2="140" y2="194" />
+    <line x1="190" y1="24" x2="190" y2="194" />
+    <line x1="240" y1="24" x2="240" y2="194" />
+    <line x1="290" y1="24" x2="290" y2="194" />
+    <line x1="40" y1="44" x2="340" y2="44" />
+    <line x1="40" y1="84" x2="340" y2="84" />
+    <line x1="40" y1="124" x2="340" y2="124" />
+    <line x1="40" y1="164" x2="340" y2="164" />
+  </g>
+  <!-- Sumbu X & Y (origin di x=90, y=164; skala x: 50px/satuan, y: 40px/satuan) -->
+  <line x1="36" y1="164" x2="348" y2="164" stroke="var(--ink)" stroke-width="1.8" />
+  <line x1="90" y1="18" x2="90" y2="198" stroke="var(--ink)" stroke-width="1.8" />
+  <text x="352" y="168" fill="var(--ink)" font-size="12" font-weight="700">x</text>
+  <text x="86" y="14" fill="var(--ink)" font-size="12" font-weight="700">y</text>
+  <!-- Garis 1: x + y = 5 -> (0,5) tidak muat, pakai (1,4)=(140,4) sampai (5,0)=(340,164) -->
+  <line x1="150" y1="12" x2="340" y2="164" stroke="var(--accent)" stroke-width="2.4" />
+  <!-- Garis 2: x - y = 1 -> (0,-1)=(90,204) sampai (4.5,3.5)=(315,24) -->
+  <line x1="105" y1="192" x2="315" y2="24" stroke="var(--gold)" stroke-width="2.4" />
+  <!-- Garis proyeksi titik potong (3,2) = (240, 84) -->
+  <line x1="240" y1="84" x2="240" y2="164" stroke="var(--emerald)" stroke-width="1.4" stroke-dasharray="4 4" />
+  <line x1="90" y1="84" x2="240" y2="84" stroke="var(--emerald)" stroke-width="1.4" stroke-dasharray="4 4" />
+  <circle cx="240" cy="84" r="5.5" fill="var(--emerald)" stroke="var(--surface)" stroke-width="2" />
+  <!-- Label -->
+  <text x="252" y="79" fill="var(--emerald)" font-size="12.5" font-weight="700">Solusi (3, 2)</text>
+  <text x="278" y="148" fill="var(--accent)" font-size="11.5" font-weight="700">x + y = 5</text>
+  <text x="270" y="37" fill="var(--gold)" font-size="11.5" font-weight="700">x − y = 1</text>
+  <text x="236" y="180" fill="var(--ink-muted)" font-size="11">3</text>
+  <text x="74" y="88" fill="var(--ink-muted)" font-size="11">2</text>
+  <text x="76" y="178" fill="var(--ink-muted)" font-size="11">O</text>
+</svg>
+`;
+
+const SVG_MATERI_FUNGSI = `
+<svg class="soal-svg" viewBox="0 0 410 198" role="img" aria-label="Diagram panah pemetaan fungsi f(x) = 2x + 1 dari Domain A ke Kodomain B">
+  <defs>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--gold)" />
+    </marker>
+  </defs>
+  <!-- Himpunan A (Domain) -->
+  <ellipse cx="95" cy="108" rx="52" ry="70" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" />
+  <text x="95" y="26" text-anchor="middle" fill="var(--accent)" font-size="12.5" font-weight="700">Domain (A)</text>
+  <!-- Himpunan B (Kodomain) -->
+  <ellipse cx="305" cy="108" rx="60" ry="74" fill="var(--gold-soft)" stroke="var(--gold)" stroke-width="1.8" />
+  <text x="305" y="24" text-anchor="middle" fill="var(--gold)" font-size="12.5" font-weight="700">Kodomain (B)</text>
+  <!-- Sub-area Range -->
+  <ellipse cx="305" cy="96" rx="44" ry="48" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.4" stroke-dasharray="4 3" />
+  <text x="305" y="162" text-anchor="middle" fill="var(--ink-muted)" font-size="10.5">9 (bukan range)</text>
+  <!-- Elemen A -->
+  <text x="86" y="75" fill="var(--ink)" font-size="13" font-weight="700">1</text>
+  <circle cx="106" cy="70" r="3.5" fill="var(--accent)" />
+  <text x="86" y="112" fill="var(--ink)" font-size="13" font-weight="700">2</text>
+  <circle cx="106" cy="107" r="3.5" fill="var(--accent)" />
+  <text x="86" y="149" fill="var(--ink)" font-size="13" font-weight="700">3</text>
+  <circle cx="106" cy="144" r="3.5" fill="var(--accent)" />
+  <!-- Elemen B -->
+  <circle cx="282" cy="68" r="3.5" fill="var(--emerald)" />
+  <text x="294" y="73" fill="var(--ink)" font-size="13" font-weight="700">3</text>
+  <circle cx="282" cy="97" r="3.5" fill="var(--emerald)" />
+  <text x="294" y="102" fill="var(--ink)" font-size="13" font-weight="700">5</text>
+  <circle cx="282" cy="126" r="3.5" fill="var(--emerald)" />
+  <text x="294" y="131" fill="var(--ink)" font-size="13" font-weight="700">7</text>
+  <!-- Panah pemetaan -->
+  <line x1="112" y1="70" x2="274" y2="68" stroke="var(--gold)" stroke-width="1.8" marker-end="url(#arrowGold)" />
+  <line x1="112" y1="107" x2="274" y2="97" stroke="var(--gold)" stroke-width="1.8" marker-end="url(#arrowGold)" />
+  <line x1="112" y1="144" x2="274" y2="126" stroke="var(--gold)" stroke-width="1.8" marker-end="url(#arrowGold)" />
+  <!-- Label aturan fungsi -->
+  <rect x="155" y="42" width="90" height="24" rx="12" fill="var(--surface)" stroke="var(--border-strong)" />
+  <text x="200" y="58" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="700">f(x) = 2x + 1</text>
+  <text x="355" y="99" fill="var(--emerald)" font-size="11" font-weight="700">Range</text>
+</svg>
+`;
+
+const SVG_MATERI_POLA = `
+<svg class="soal-svg" viewBox="0 0 420 150" role="img" aria-label="Pola noktah bilangan segitiga dari U1 sampai U4">
+  <!-- Pola 1: 1 titik -->
+  <circle cx="48" cy="98" r="6" fill="var(--accent)" />
+  <text x="48" y="128" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">U₁ = 1</text>
+  <!-- Pola 2: 3 titik -->
+  <circle cx="132" cy="78" r="6" fill="var(--accent)" />
+  <circle cx="122" cy="98" r="6" fill="var(--gold)" />
+  <circle cx="142" cy="98" r="6" fill="var(--gold)" />
+  <text x="132" y="128" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">U₂ = 3</text>
+  <text x="132" y="143" text-anchor="middle" fill="var(--ink-muted)" font-size="10.5">(+2)</text>
+  <!-- Pola 3: 6 titik -->
+  <circle cx="232" cy="58" r="6" fill="var(--accent)" />
+  <circle cx="222" cy="78" r="6" fill="var(--accent)" />
+  <circle cx="242" cy="78" r="6" fill="var(--accent)" />
+  <circle cx="212" cy="98" r="6" fill="var(--gold)" />
+  <circle cx="232" cy="98" r="6" fill="var(--gold)" />
+  <circle cx="252" cy="98" r="6" fill="var(--gold)" />
+  <text x="232" y="128" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">U₃ = 6</text>
+  <text x="232" y="143" text-anchor="middle" fill="var(--ink-muted)" font-size="10.5">(+3)</text>
+  <!-- Pola 4: 10 titik -->
+  <circle cx="348" cy="38" r="6" fill="var(--accent)" />
+  <circle cx="338" cy="58" r="6" fill="var(--accent)" />
+  <circle cx="358" cy="58" r="6" fill="var(--accent)" />
+  <circle cx="328" cy="78" r="6" fill="var(--accent)" />
+  <circle cx="348" cy="78" r="6" fill="var(--accent)" />
+  <circle cx="368" cy="78" r="6" fill="var(--accent)" />
+  <circle cx="318" cy="98" r="6" fill="var(--gold)" />
+  <circle cx="338" cy="98" r="6" fill="var(--gold)" />
+  <circle cx="358" cy="98" r="6" fill="var(--gold)" />
+  <circle cx="378" cy="98" r="6" fill="var(--gold)" />
+  <text x="348" y="128" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">U₄ = 10</text>
+  <text x="348" y="143" text-anchor="middle" fill="var(--ink-muted)" font-size="10.5">(+4)</text>
+</svg>
+`;
 
 export const DAFTAR_MATERI = [
   {
@@ -190,50 +304,108 @@ export const DAFTAR_MATERI = [
     id: 'alj-plsv',
     elemenId: 'aljabar',
     elemenNama: 'Aljabar',
-    kodeSub: 'ALJ-1',
-    judul: 'PLSV, Pertidaksamaan Linear (PtLSV), & SPLDV',
+    kodeSub: 'ALJ-1A',
+    judul: 'Persamaan & Pertidaksamaan Linear Satu Variabel (PLSV & PtLSV)',
     statusModul: 'lengkap',
-    estimasiMenit: 18,
+    estimasiMenit: 16,
     ringkasan:
-      'Memodelkan batas anggaran menggunakan pertidaksamaan linear serta menyelesaikan sistem persamaan linear dua variabel.',
+      'Memodelkan batas anggaran, kapasitas angkut, dan target skor menggunakan persamaan serta pertidaksamaan linear satu variabel.',
     poinKunci: [
-      r`Kata kunci pemodelan PtLSV: *"tidak lebih dari / maksimum / paling banyak"* $\Rightarrow \le$; *"sekurang-kurangnya / minimum / paling sedikit"* $\Rightarrow \ge$.`,
-      r`**Aturan penting PtLSV:** jika kedua ruas dikali atau dibagi bilangan **negatif**, tanda ketaksamaan **wajib dibalik** (contoh: $-2x \le 6 \Rightarrow x \ge -3$).`,
-      r`Jika $(x_0, y_0)$ diketahui sebagai solusi SPLDV yang memuat parameter (seperti $ax + by = c$), langsung substitusikan nilai $x_0$ dan $y_0$ untuk menemukan nilai parameternya.`,
+      r`Bentuk umum PLSV adalah $ax + b = c$ ($a \neq 0$) dengan solusi tunggal $x = \frac{c - b}{a}$. Jika memuat pecahan, kalikan kedua ruas dengan **KPK penyebut** agar bebas pecahan.`,
+      r`Kata kunci pemodelan PtLSV: *"tidak lebih dari / maksimum / paling banyak"* $\Rightarrow \le$; *"sekurang-kurangnya / minimum / paling sedikit"* $\Rightarrow \ge$; *"kurang dari"* $\Rightarrow <$; *"lebih dari"* $\Rightarrow >$.`,
+      r`**Aturan emas PtLSV:** jika kedua ruas dikali atau dibagi bilangan **negatif**, tanda ketaksamaan **wajib dibalik** (contoh: $-3x \le 12 \Rightarrow x \ge -4$).`,
     ],
     tipsPenalaran:
-      r`Pada masalah kontekstual (jumlah barang, jarak km bulat, jumlah penumpang), perhatikan apakah jawaban akhir harus dibulatkan **ke bawah** agar tidak melampaui anggaran!`,
+      r`Pada soal kontekstual dengan jawaban bilangan bulat (misal banyak kotak barang, jarak km bulat, atau banyak penumpang): jika batasnya $x \le 7,8$, ambil pembulatan **ke bawah** ($7$); jika batas minimal $x \ge 7,2$, ambil pembulatan **ke atas** ($8$)!`,
     contohTerbimbing: {
-      soal: r`Tarif kurir terdiri atas biaya dasar Rp12.000,00 ditambah Rp4.000,00 per km. Jika anggaran pelanggan paling banyak Rp40.000,00, berapa jarak maksimum pengiriman?`,
+      soal: r`Sebuah mobil boks berdaya angkut maksimum $1.200\text{ kg}$ dinaiki sopir bermassa $70\text{ kg}$. Jika tiap kardus logistik bermassa $25\text{ kg}$, berapa banyak kardus maksimum yang boleh diangkut sekali jalan?`,
       langkah: [
-        r`Susun pertidaksamaan dengan $x$ = jarak (km): $4.000x + 12.000 \le 40.000$.`,
-        r`Kurangi kedua ruas dengan $12.000$: $4.000x \le 28.000 \Rightarrow x \le 7$. Jarak maksimumnya adalah $7\text{ km}$.`,
+        r`Misalkan $n$ = banyak kardus. Model pertidaksamaannya: $25n + 70 \le 1.200$.`,
+        r`Kurangi $70$: $25n \le 1.130 \Rightarrow n \le \frac{1.130}{25} = 45,2$.`,
+        r`Karena banyak kardus harus bilangan bulat dan tidak boleh melebihi batas, maksimumnya adalah $45$ kardus.`,
       ],
     },
   },
   {
-    id: 'alj-fungsi-deret',
+    id: 'alj-spldv',
     elemenId: 'aljabar',
     elemenNama: 'Aljabar',
-    kodeSub: 'ALJ-3 & ALJ-4',
-    judul: 'Ringkasan Cepat: Fungsi Linear, Pola Bilangan, Barisan & Deret',
-    statusModul: 'ringkasan',
-    estimasiMenit: 10,
+    kodeSub: 'ALJ-1B',
+    judul: 'Sistem Persamaan Linear Dua Variabel (SPLDV) & Grafik Potong',
+    statusModul: 'lengkap',
+    estimasiMenit: 20,
+    visualSvg: SVG_MATERI_SPLDV,
     ringkasan:
-      'Rangkuman rumus inti Relasi-Fungsi serta Barisan & Deret Berhingga sebagai bekal awal (modul interaktif penuh hadir di Tahap 2).',
+      'Menyelesaikan SPLDV kontekstual (harga paket, selisih usia, tarif campuran) dan SPLDV berparameter dengan metode eliminasi, substitusi, serta pembacaan titik potong grafik.',
     poinKunci: [
-      r`**Fungsi Linear** $f(x) = ax + b$: substitusikan $x$ pada domain untuk memperoleh nilai hasil (*range*). Jika diketahui dua nilai fungsi, gunakan eliminasi untuk mencari $a$ dan $b$.`,
-      r`**Barisan Aritmetika** (beda tetap $b$): suku ke-$n$ adalah $U_n = a + (n - 1)b$, dan jumlah $n$ suku pertama $S_n = \frac{n}{2}(a + U_n) = \frac{n}{2}\big(2a + (n-1)b\big)$.`,
-      r`**Barisan Geometri** (rasio tetap $r$): suku ke-$n$ adalah $U_n = a \cdot r^{n-1}$, dan jumlah berhingga $S_n = \frac{a(r^n - 1)}{r - 1}$ untuk $r \neq 1$.`,
-      r`Selisih antarsuku pada barisan aritmetika: $U_p - U_q = (p - q)b$.`,
+      r`Bentuk umum SPLDV: $\begin{cases} a_1x + b_1y = c_1 \\ a_2x + b_2y = c_2 \end{cases}$. Secara geometris, solusi $(x_0, y_0)$ adalah **titik potong** kedua garis lurus pada bidang Kartesius.`,
+      r`**Metode Campuran (tercepat di ujian):** samakan koefisien satu variabel untuk **eliminasi**, lalu **substitusikan** nilai yang diperoleh ke salah satu persamaan awal.`,
+      r`**Trik Penjumlahan/Pengurangan Langsung:** terkadang soal tidak menanyakan $x$ dan $y$ terpisah, melainkan $x + y$ atau $2x + 2y$. Cek apakah menjumlahkan atau mengurangkan kedua persamaan langsung menghasilkan nilai yang ditanya!`,
+      r`**SPLDV Berparameter:** jika solusi $(x_0, y_0)$ sudah diketahui, langsung substitusikan ke persamaan untuk memperoleh nilai parameter seperti $p$ atau $q$.`,
     ],
     tipsPenalaran:
-      r`Untuk pola gambar (susunan titik/batang korek api), hitung 3–4 suku pertama lalu cek apakah selisihnya konstan (aritmetika) atau bertambah beraturan seperti bilangan segitiga $\frac{n(n+1)}{2}$.`,
+      r`Selalu cek tiga kemungkinan grafik SPLDV: jika $\frac{a_1}{a_2} \neq \frac{b_1}{b_2}$ maka berpotongan di **tepat 1 solusi**; jika $\frac{a_1}{a_2} = \frac{b_1}{b_2} \neq \frac{c_1}{c_2}$ garis sejajar (**tidak ada solusi**); jika ketiganya sama, garis berimpit (**tak hingga solusi**).`,
     contohTerbimbing: {
-      soal: r`Panjang potongan kayu ke-1 adalah $240\text{ cm}$ dan tiap potongan berikutnya berkurang $12\text{ cm}$. Berapa panjang potongan ke-9?`,
+      soal: r`Di bazar sekolah, harga **3 paket nasi kotak dan 2 botol jus** adalah Rp82.000,00, sedangkan **2 paket nasi kotak dan 4 botol jus** adalah Rp84.000,00. Berapa harga **1 paket nasi kotak dan 1 botol jus**?`,
       langkah: [
-        r`Diketahui $a = 240$ dan $b = -12$.`,
-        r`Maka $U_9 = 240 + (9 - 1)(-12) = 240 - 96 = 144\text{ cm}$.`,
+        r`Misalkan $x$ = harga nasi kotak dan $y$ = harga jus: $3x + 2y = 82.000$ dan $2x + 4y = 84.000$.`,
+        r`Sederhanakan persamaan kedua (bagi 2): $x + 2y = 42.000$.`,
+        r`Eliminasi $y$ dengan mengurangkan $(3x + 2y) - (x + 2y) = 82.000 - 42.000 \Rightarrow 2x = 40.000 \Rightarrow x = 20.000$.`,
+        r`Substitusikan $x = 20.000$ ke $x + 2y = 42.000 \Rightarrow 2y = 22.000 \Rightarrow y = 11.000$. Jadi $x + y = \text{Rp}31.000,00$.`,
+      ],
+    },
+  },
+  {
+    id: 'alj-fungsi',
+    elemenId: 'aljabar',
+    elemenNama: 'Aljabar',
+    kodeSub: 'ALJ-3',
+    judul: 'Relasi, Fungsi (Domain, Kodomain, Range), & Fungsi Linear',
+    statusModul: 'lengkap',
+    estimasiMenit: 18,
+    visualSvg: SVG_MATERI_FUNGSI,
+    ringkasan:
+      'Membedakan relasi dan fungsi, membaca domain–kodomain–range dari berbagai penyajian, serta menyusun rumus fungsi linear dari tabel atau grafik.',
+    poinKunci: [
+      r`**Syarat mutlak Fungsi** dari $A$ ke $B$: **setiap** anggota domain $A$ harus memiliki **tepat satu** pasangan di kodomain $B$ (tidak boleh jomblo dan tidak boleh bercabang dua).`,
+      r`**Domain** = himpunan daerah asal ($A$); **Kodomain** = himpunan daerah kawan ($B$); **Range** = himpunan semua nilai hasil di $B$ yang benar-benar terkena panah ($\text{Range} \subseteq \text{Kodomain}$).`,
+      r`**Fungsi Linear $f(x) = ax + b$:** koefisien $a$ adalah **laju perubahan (gradien)**, sedangkan $b = f(0)$ adalah **nilai awal (titik potong sumbu-$Y$)**.`,
+      r`Jika diketahui dua nilai $f(x_1) = y_1$ dan $f(x_2) = y_2$, langsung hitung $a = \frac{y_2 - y_1}{x_2 - x_1}$, lalu cari $b = y_1 - a \cdot x_1$.`,
+    ],
+    tipsPenalaran:
+      r`Pada soal tarif bertahap (taksi online, cetak 3D, tagihan air), kenali mana **biaya tetap** ($b$) dan mana **biaya variabel per satuan** ($a$). Jika $x$ yang diminta tepat di tengah antara $x_1$ dan $x_2$, nilai $f(x)$ juga tepat merupakan rata-rata $\frac{f(x_1) + f(x_2)}{2}$!`,
+    contohTerbimbing: {
+      soal: r`Diketahui fungsi linear $f(x) = ax + b$ memenuhi $f(3) = 11$ dan $f(7) = 23$. Tentukan rumus $f(x)$ dan nilai $f(-2)$!`,
+      langkah: [
+        r`Hitung laju perubahan $a = \frac{23 - 11}{7 - 3} = \frac{12}{4} = 3$.`,
+        r`Cari nilai $b$ menggunakan $f(3) = 11$: $3(3) + b = 11 \Rightarrow b = 2$, sehingga $f(x) = 3x + 2$.`,
+        r`Substitusikan $x = -2$: $f(-2) = 3(-2) + 2 = -6 + 2 = -4$.`,
+      ],
+    },
+  },
+  {
+    id: 'alj-barisan-deret',
+    elemenId: 'aljabar',
+    elemenNama: 'Aljabar',
+    kodeSub: 'ALJ-4',
+    judul: 'Pola Bilangan, Barisan, & Deret Berhingga (Aritmetika & Geometri)',
+    statusModul: 'lengkap',
+    estimasiMenit: 20,
+    visualSvg: SVG_MATERI_POLA,
+    ringkasan:
+      'Menggeneralisasi pola gambar/bilangan, menghitung suku ke-n dan jumlah berhingga barisan aritmetika maupun geometri dalam konteks nyata.',
+    poinKunci: [
+      r`**Pola Konfigurasi Objek Penting:** bilangan persegi $U_n = n^2$; persegi panjang $U_n = n(n+1)$; bilangan segitiga $U_n = \frac{n(n+1)}{2}$.`,
+      r`**Barisan & Deret Aritmetika (beda tetap $b$):** $U_n = a + (n - 1)b$, hubungan dua suku $U_p - U_q = (p - q)b$, dan jumlah $n$ suku $S_n = \frac{n}{2}(a + U_n) = \frac{n}{2}\big(2a + (n-1)b\big)$.`,
+      r`**Barisan & Deret Geometri Berhingga (rasio tetap $r$):** $U_n = a \cdot r^{n-1}$ dengan $r = \frac{U_{n+1}}{U_n}$; jumlah $n$ suku $S_n = \frac{a(r^n - 1)}{r - 1}$ (untuk $r > 1$) atau $S_n = \frac{a(1 - r^n)}{1 - r}$ (untuk $r < 1$).`,
+    ],
+    tipsPenalaran:
+      r`Hati-hati membedakan soal **pertumbuhan bakteri / pembelahan sel** yang dimulai saat $t = 0$ (awal)! Jika bakteri membelah 2 setiap 20 menit selama 2 jam ($120 \div 20 = 6$ kali pembelahan), jumlah akhirnya adalah $a \times 2^6$ (bukan $2^{6-1}$), karena $a$ berada pada tahap ke-0!`,
+    contohTerbimbing: {
+      soal: r`Seutas tali dipotong menjadi $5$ bagian yang panjangnya membentuk barisan geometri. Bagian terpendek $4\text{ cm}$ dan bagian terpanjang $64\text{ cm}$. Berapa panjang tali semula?`,
+      langkah: [
+        r`Diketahui $a = 4$, $n = 5$, dan $U_5 = 64$. Gunakan $U_5 = a \cdot r^4 \Rightarrow 4r^4 = 64 \Rightarrow r^4 = 16 \Rightarrow r = 2$.`,
+        r`Panjang tali semula adalah jumlah $5$ suku: $S_5 = \frac{4(2^5 - 1)}{2 - 1} = 4 \times (32 - 1) = 4 \times 31 = 124\text{ cm}$.`,
       ],
     },
   },

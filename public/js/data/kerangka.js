@@ -148,8 +148,8 @@ export const MATRIKS_ASESMEN = [
     nomor: 2,
     elemen: 'Aljabar',
     ikon: 'algebra',
-    tahapRilis: 'Tahap 1 • Dasar',
-    statusTahap: 'sebagian',
+    tahapRilis: 'Tahap 2 • Lengkap',
+    statusTahap: 'lengkap',
     subElemen: [
       {
         kode: 'ALJ-1',
@@ -261,27 +261,28 @@ export const ROADMAP_PENGEMBANGAN = [
   {
     tahap: 'Tahap 1',
     judul: 'Fondasi, Kisi-Kisi 2027, Bilangan Real & Paket 1 (25 Soal)',
-    status: 'aktif',
+    status: 'selesai',
     rincian: [
       'Pemetaan utuh Matriks Asesmen & 12 Proses Berpikir resmi Pusmendik',
-      '6 Modul Materi Lengkap Bilangan Real + 2 Modul Awal Aljabar + Ringkasan Rumus Geometri & Data',
+      '6 Modul Materi Lengkap Bilangan Real + Ringkasan Rumus Lintas Elemen',
       'Mesin Simulasi CBT 3 Format Asli (PG, PGK MCMA, PGK Kategori Benar/Salah) & 3 Soal Grup',
-      'Latihan Terbimbing & Simulasi CBT Paket 1 lengkap (25 Butir Soal setara TKA asli beserta ilustrasi SVG & pembahasan)',
+      'Latihan Terbimbing & Simulasi CBT Paket 1 lengkap (25 Butir Soal beserta diagram SVG)',
     ],
   },
   {
     tahap: 'Tahap 2',
-    judul: 'Pendalaman Aljabar, Fungsi, Barisan-Deret & Paket 2',
-    status: 'berikutnya',
+    judul: 'Pendalaman Aljabar, Fungsi, Barisan-Deret & Paket 2 (25 Soal)',
+    status: 'aktif',
     rincian: [
-      'Modul interaktif SPLDV kontekstual, Relasi & Fungsi, serta Pola Bilangan/Aritmetika/Geometri',
-      'Rilis Paket 2 (25 butir soal latihan & simulasi baru dengan fokus Aljabar & Penalaran)',
+      '5 Modul Lengkap Aljabar: Bentuk Aljabar, PLSV/PtLSV, SPLDV + grafik SVG, Relasi & Fungsi + diagram panah SVG, serta Barisan & Deret Berhingga',
+      'Rilis Paket 2 aktif (25 butir soal baru dengan fokus Aljabar & penalaran lintas 4 elemen beserta 4 diagram SVG)',
+      'Total 50 butir soal lintas Paket 1 & Paket 2 lengkap dengan penyimpanan progres terpisah per paket',
     ],
   },
   {
     tahap: 'Tahap 3',
     judul: 'Visualisasi Geometri, Transformasi, Pengukuran & Paket 3',
-    status: 'rencana',
+    status: 'berikutnya',
     rincian: [
       'Ilustrasi interaktif Garis Sejajar, Kesebangunan, Jaring-Jaring, dan Transformasi Koordinat',
       'Rilis Paket 3 (25 butir soal latihan & simulasi bangun gabungan & optimasi luas/volume)',

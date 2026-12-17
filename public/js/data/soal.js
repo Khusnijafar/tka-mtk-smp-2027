@@ -1,25 +1,12 @@
 // Registry Multi-Paket Latihan Terbimbing & Simulasi CBT TKA Matematika SMP 2027
-// Menambah Paket 2, Paket 3, dst. cukup dengan menambahkan berkas baru di ./paket/ dan mendaftarkannya di DAFTAR_PAKET.
+// Menambah Paket 3, Paket 4, dst. cukup dengan menambahkan berkas baru di ./paket/ dan mendaftarkannya di DAFTAR_PAKET.
 
 import { PAKET_1 } from './paket/paket-1.js';
+import { PAKET_2 } from './paket/paket-2.js';
 
 export const DAFTAR_PAKET = [
   PAKET_1,
-  {
-    id: 'paket-2',
-    nomor: 2,
-    kode: 'Paket 2',
-    judul: 'Paket 2 — Pendalaman Aljabar, Fungsi, & Barisan-Deret',
-    judulSingkat: 'Fokus Aljabar & Penalaran',
-    status: 'segera',
-    tahapLabel: 'Tahap 2 • Segera Hadir',
-    durasiMenit: 60,
-    targetJumlahSoal: 25,
-    deskripsi:
-      '25 butir soal lanjutan dengan penekanan kuat pada SPLDV kontekstual, relasi-fungsi, pola bilangan, serta barisan & deret berhingga.',
-    soal: [],
-    soalToMateri: {},
-  },
+  PAKET_2,
   {
     id: 'paket-3',
     nomor: 3,
